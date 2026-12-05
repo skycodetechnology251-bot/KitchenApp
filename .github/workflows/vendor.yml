@@ -24,11 +24,16 @@ jobs:
           php composer.phar --version
           zip -qr laravel-vendor.zip vendor composer.lock composer.phar
           ls -la laravel-vendor.zip
+      - name: Also build a development set (with the test runner) for checking the code
+        run: |
+          mkdir dev && cp composer.json dev/ && cd dev
+          composer install --no-scripts --prefer-dist --no-interaction --no-progress
+          zip -qr ../laravel-vendor-dev.zip vendor composer.lock
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "laravel-vendor-${GITHUB_RUN_NUMBER}" laravel-vendor.zip \
+          gh release create "laravel-vendor-${GITHUB_RUN_NUMBER}" laravel-vendor.zip laravel-vendor-dev.zip \
             --target server-vendor --title "Laravel packages ${GITHUB_RUN_NUMBER}" \
             --notes "PHP packages for the Daily Table backend (built from composer.json, PHP 8.2)." \
             --latest=false
