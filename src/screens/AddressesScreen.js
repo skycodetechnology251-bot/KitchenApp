@@ -1,0 +1,56 @@
+import React, { useCallback, useState } from 'react';
+import { Alert, Text, View } from 'react-native';
+import { useFocusEffect } from '@react-navigation/native';
+import { api } from '../api';
+import { usePlace } from '../state';
+import { space, type } from '../theme';
+import { Button, Card, Empty, ErrorNote, Loading, Pill, Row, Screen } from '../ui';
+
+export default function AddressesScreen({ navigation }) {
+  const { place, setPlace } = usePlace();
+  const [list, setList] = useState(null);
+  const [error, setError] = useState(null);
+
+  const load = useCallback(async () => {
+    try { setError(null); setList(await api.addresses()); } catch (e) { setError(e.message); }
+  }, []);
+  useFocusEffect(useCallback(() => { load(); }, [load]));
+
+  const remove = (a) => Alert.alert(`Remove ${a.label}?`, a.text, [
+    { text: 'Keep', style: 'cancel' },
+    {
+      text: 'Remove', style: 'destructive', onPress: async () => {
+        try {
+          await api.deleteAddress(a.id);
+          if (place?.addressId === a.id) setPlace(null);
+          load();
+        } catch (e) { setError(e.message); }
+      },
+    },
+  ]);
+
+  if (!list && !error) return <Loading />;
+
+  return (
+    <Screen edges={['bottom']}>
+      <ErrorNote message={error} onRetry={load} />
+      {list && list.length === 0 ? <Empty title="No addresses yet" body="Save home and office so ordering takes seconds." /> : null}
+      <View style={{ gap: space(3) }}>
+        {(list || []).map((a) => (
+          <Card key={a.id} style={{ gap: space(2) }}>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <Text style={type.h2}>{a.label}</Text>
+              {a.branch ? <Pill tone="ok">{a.branch.name}</Pill> : <Pill tone="bad">No kitchen delivers here</Pill>}
+            </Row>
+            <Text style={type.small}>{a.text}</Text>
+            <Row>
+              <Button small kind="outline" title="Edit" onPress={() => navigation.navigate('AddressForm', { address: a })} />
+              <Button small kind="ghost" title="Remove" onPress={() => remove(a)} />
+            </Row>
+          </Card>
+        ))}
+      </View>
+      <Button title="+ Add an address" onPress={() => navigation.navigate('AddressForm')} style={{ marginTop: space(5) }} />
+    </Screen>
+  );
+}

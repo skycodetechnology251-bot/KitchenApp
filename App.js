@@ -1,0 +1,114 @@
+import React from 'react';
+import { View } from 'react-native';
+import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+
+import { AuthProvider, BasketProvider, PlaceProvider, useAuth, useBasket } from './src/state';
+import { colors } from './src/theme';
+import { Loading } from './src/ui';
+
+import TodayScreen from './src/screens/TodayScreen';
+import MenuScreen from './src/screens/MenuScreen';
+import DishScreen from './src/screens/DishScreen';
+import BasketScreen from './src/screens/BasketScreen';
+import OrdersScreen from './src/screens/OrdersScreen';
+import OrderScreen from './src/screens/OrderScreen';
+import AccountScreen from './src/screens/AccountScreen';
+import LoginScreen from './src/screens/LoginScreen';
+import ProfileScreen from './src/screens/ProfileScreen';
+import PlaceScreen from './src/screens/PlaceScreen';
+import WalletScreen from './src/screens/WalletScreen';
+import AddressesScreen from './src/screens/AddressesScreen';
+import AddressFormScreen from './src/screens/AddressFormScreen';
+
+const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
+
+const navTheme = {
+  ...DefaultTheme,
+  colors: { ...DefaultTheme.colors, background: colors.paper, primary: colors.chilli, card: colors.surface, text: colors.ink, border: colors.line },
+};
+
+// Simple drawn tab icons, so the app needs no icon font.
+function TabIcon({ name, focused }) {
+  const c = focused ? colors.chilli : colors.faint;
+  const shapes = {
+    Today: <View style={{ width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: c, alignItems: 'center', justifyContent: 'center' }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c }} /></View>,
+    Menu: <View style={{ gap: 3 }}>{[0, 1, 2].map((i) => <View key={i} style={{ width: 18, height: 2.5, borderRadius: 2, backgroundColor: c }} />)}</View>,
+    Orders: <View style={{ width: 16, height: 20, borderRadius: 3, borderWidth: 2, borderColor: c, padding: 2, gap: 2 }}><View style={{ height: 2, backgroundColor: c }} /><View style={{ height: 2, width: 6, backgroundColor: c }} /></View>,
+    Account: <View style={{ alignItems: 'center' }}><View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c }} /><View style={{ width: 16, height: 8, borderTopLeftRadius: 8, borderTopRightRadius: 8, backgroundColor: c, marginTop: 2 }} /></View>,
+  };
+  return shapes[name];
+}
+
+function Tabs() {
+  const { count } = useBasket();
+  return (
+    <Tab.Navigator
+      screenOptions={({ route }) => ({
+        headerShown: false,
+        tabBarActiveTintColor: colors.chilli,
+        tabBarInactiveTintColor: colors.faint,
+        tabBarLabelStyle: { fontSize: 11.5, fontWeight: '700' },
+        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.line },
+        tabBarIcon: ({ focused }) => <TabIcon name={route.name} focused={focused} />,
+      })}
+    >
+      <Tab.Screen name="Today" component={TodayScreen} options={{ title: 'Home' }} />
+      <Tab.Screen name="Menu" component={MenuScreen} options={{ tabBarBadge: count || undefined, tabBarBadgeStyle: { backgroundColor: colors.chilli } }} />
+      <Tab.Screen name="Orders" component={OrdersScreen} />
+      <Tab.Screen name="Account" component={AccountScreen} />
+    </Tab.Navigator>
+  );
+}
+
+function Root() {
+  const { ready } = useAuth();
+  if (!ready) return <View style={{ flex: 1, backgroundColor: colors.paper }}><Loading label="Setting the table…" /></View>;
+
+  return (
+    <Stack.Navigator
+      screenOptions={{
+        headerShadowVisible: false,
+        headerStyle: { backgroundColor: colors.surface },
+        headerTintColor: colors.ink,
+        headerTitleStyle: { fontWeight: '700' },
+        headerBackButtonDisplayMode: 'minimal',
+        contentStyle: { backgroundColor: colors.paper },
+      }}
+    >
+      <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
+      <Stack.Screen name="Dish" component={DishScreen} options={{ headerShown: false, presentation: 'transparentModal', animation: 'slide_from_bottom', contentStyle: { backgroundColor: 'transparent' } }} />
+      <Stack.Screen name="Basket" component={BasketScreen} options={{ title: 'Your cart' }} />
+      <Stack.Screen name="Order" component={OrderScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Wallet" component={WalletScreen} options={{ title: 'Wallet' }} />
+      <Stack.Screen name="Addresses" component={AddressesScreen} options={{ title: 'Saved addresses' }} />
+      <Stack.Screen name="AddressForm" component={AddressFormScreen} options={{ title: 'Address' }} />
+      <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Your details' }} />
+      <Stack.Group screenOptions={{ presentation: 'modal' }}>
+        <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
+        <Stack.Screen name="Place" component={PlaceScreen} options={{ title: 'Deliver to' }} />
+      </Stack.Group>
+    </Stack.Navigator>
+  );
+}
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <AuthProvider>
+        <PlaceProvider>
+          <BasketProvider>
+            <NavigationContainer theme={navTheme}>
+              <StatusBar style="dark" />
+              <Root />
+            </NavigationContainer>
+          </BasketProvider>
+        </PlaceProvider>
+      </AuthProvider>
+    </SafeAreaProvider>
+  );
+}

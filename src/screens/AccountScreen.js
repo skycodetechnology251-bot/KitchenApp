@@ -1,0 +1,67 @@
+import React from 'react';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { money } from '../format';
+import { useAuth, usePlace } from '../state';
+import { colors, radius, space, type } from '../theme';
+import { Button, Card, Empty, Screen } from '../ui';
+
+export default function AccountScreen({ navigation }) {
+  const { customer, isGuest, logout } = useAuth();
+  const { place } = usePlace();
+
+  if (isGuest) {
+    return (
+      <SafeAreaView style={{ flex: 1, backgroundColor: colors.paper }} edges={['top']}>
+        <Empty title="Hello there" body="Log in with your mobile number to save addresses, use your wallet and order."
+          action={<Button title="Log in" onPress={() => navigation.navigate('Login')} />} />
+      </SafeAreaView>
+    );
+  }
+
+  const confirmLogout = () => Alert.alert('Log out?', 'Your basket stays on this phone.', [
+    { text: 'Stay', style: 'cancel' },
+    { text: 'Log out', style: 'destructive', onPress: () => logout() },
+  ]);
+
+  return (
+    <Screen>
+      <Text style={type.display}>{customer?.name || 'Your account'}</Text>
+      <Text style={[type.small, { marginTop: space(1) }]}>+91 {customer?.phone}</Text>
+
+      <Card onPress={() => navigation.navigate('Wallet')} style={styles.wallet} accessibilityLabel="Wallet">
+        <Text style={[type.label, { color: '#F6D9CC' }]}>Wallet</Text>
+        <Text style={styles.balance}>{money(customer?.wallet_balance)}</Text>
+        <Text style={{ color: '#F6D9CC' }}>Used first when you order · See history →</Text>
+      </Card>
+
+      <View style={styles.list}>
+        <Item label="Your details" sub="Name, diet and allergies" onPress={() => navigation.navigate('Profile')} />
+        <Item label="Saved addresses" sub="Home, office and more" onPress={() => navigation.navigate('Addresses')} />
+        <Item label="Delivery location" sub={place ? `${place.label} · ${place.branch.name}` : 'Not set'} onPress={() => navigation.navigate('Place')} last />
+      </View>
+
+      <Button kind="outline" title="Log out" onPress={confirmLogout} style={{ marginTop: space(6) }} />
+    </Screen>
+  );
+}
+
+function Item({ label, sub, onPress, last }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.item, !last && styles.itemLine, pressed && { opacity: 0.6 }]}>
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 16, fontWeight: '700', color: colors.ink }}>{label}</Text>
+        <Text style={type.small} numberOfLines={1}>{sub}</Text>
+      </View>
+      <Text style={{ color: colors.faint, fontSize: 22 }}>›</Text>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  wallet: { marginTop: space(6), backgroundColor: colors.chilli, borderColor: colors.chilli, gap: space(1) },
+  balance: { fontWeight: '800', fontSize: 40, color: '#fff' },
+  list: { marginTop: space(6), backgroundColor: colors.surface, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, paddingHorizontal: space(4) },
+  item: { flexDirection: 'row', alignItems: 'center', minHeight: 64, paddingVertical: space(3) },
+  itemLine: { borderBottomWidth: 1, borderBottomColor: colors.line },
+});

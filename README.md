@@ -1,0 +1,47 @@
+# Daily Table — customer app
+
+React Native (Expo SDK 54) app for ordering home-style meals from the nearest Daily Table kitchen.
+It talks to the Daily Table Laravel backend (`/api/v1`).
+
+## Get the APK
+
+Every push to `main` builds an APK on GitHub:
+
+1. Open the **Actions** tab → **Build Android APK** → the latest run.
+2. When it is green (about 15–20 minutes), scroll to **Artifacts** and download **daily-table-apk**.
+3. Unzip it and open `daily-table-N.apk` on an Android phone (allow "install unknown apps" when asked).
+
+To build again without pushing: Actions → Build Android APK → **Run workflow**.
+
+### Point the APK at your server
+
+GitHub → **Settings → Secrets and variables → Actions → Variables → New variable**:
+
+| Name | Value |
+|---|---|
+| `API_URL` | `https://your-server.com/api/v1` |
+
+Use **https**: installed Android apps block plain http. Then run the workflow again.
+
+The APK is signed with a test key, which is fine for sharing with your team. For the Play Store, build an `.aab` with your own key (`eas build -p android --profile production`).
+
+## Run on your phone while developing
+
+```bash
+npm install
+npx expo install --fix
+npx expo start
+```
+
+Set your computer's LAN address in `app.json` → `expo.extra.apiUrl` (for example `http://192.168.1.10:8000/api/v1`), then scan the QR code with Expo Go. Demo login: `9876543210`; the test code shows on screen.
+
+## Where things live
+
+| What | File |
+|---|---|
+| Colours, type, spacing | `src/theme.js` |
+| Buttons, ADD button, chips, search bar | `src/ui.js` |
+| Screens | `src/screens/` |
+| Login banner (set in Admin → Banners) | `src/LoginBanner.js`, default picture `assets/login-banner.png` |
+| Basket, login and location state | `src/state.js` |
+| API calls | `src/api.js` |
