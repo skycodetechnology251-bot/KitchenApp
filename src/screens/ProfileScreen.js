@@ -54,6 +54,29 @@ export default function ProfileScreen({ navigation, route }) {
     }
   };
 
+  // Email + password login: anyone can add one (e.g. people who joined with mobile or Google).
+  const [pwEmail, setPwEmail] = useState('');
+  const [current, setCurrent] = useState('');
+  const [newPw, setNewPw] = useState('');
+  const [pwBusy, setPwBusy] = useState(false);
+  const [pwDone, setPwDone] = useState(false);
+  const pwOk = newPw.length >= 8 && /[A-Za-z]/.test(newPw) && /\d/.test(newPw);
+
+  const savePassword = async () => {
+    setError(null);
+    setPwBusy(true);
+    try {
+      setCustomer(await api.setPassword({ password: newPw, current_password: current || undefined, email: customer?.email ? undefined : pwEmail.trim() }));
+      setCurrent('');
+      setNewPw('');
+      setPwDone(true);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setPwBusy(false);
+    }
+  };
+
   const toggle = (a) => setAllergies((cur) => (cur.includes(a) ? cur.filter((x) => x !== a) : [...cur, a]));
 
   const save = async () => {
@@ -132,6 +155,22 @@ export default function ProfileScreen({ navigation, route }) {
           </View>
           <Text style={type.small}>Dishes show what they contain, so you can check before you order.</Text>
         </View>
+
+        {!firstTime ? (
+          <View style={styles.pwCard}>
+            <Text style={styles.phoneTitle}>{customer?.has_password ? 'Change password' : 'Log in with email too'}</Text>
+            <Text style={type.small}>
+              {customer?.has_password ? `You log in with ${customer.email}.` : 'Add a password so you can log in with your email and password, as well as your mobile number.'}
+            </Text>
+            {!customer?.email ? <Field value={pwEmail} onChangeText={setPwEmail} placeholder="Email" keyboardType="email-address" autoCapitalize="none" autoComplete="email" accessibilityLabel="Email" /> : null}
+            {customer?.has_password ? <Field value={current} onChangeText={setCurrent} placeholder="Current password" secureTextEntry autoComplete="password" accessibilityLabel="Current password" /> : null}
+            <Field value={newPw} onChangeText={(v) => { setNewPw(v); setPwDone(false); }} placeholder="New password" secureTextEntry autoComplete="new-password"
+              accessibilityLabel="New password" hint="At least 8 characters, with letters and numbers." />
+            {pwDone ? <Text style={[type.small, { color: colors.ok, fontWeight: '700' }]}>Password saved.</Text> : null}
+            <Button kind="outline" title={customer?.has_password ? 'Change password' : 'Save password'} onPress={savePassword} loading={pwBusy}
+              disabled={!pwOk || (customer?.has_password && !current) || (!customer?.email && !pwEmail.includes('@'))} />
+          </View>
+        ) : null}
       </Screen>
       <BottomBar>
         <Button title={firstTime ? 'Start ordering' : 'Save'} onPress={save} loading={busy} disabled={!name.trim()} />
@@ -148,5 +187,6 @@ const styles = StyleSheet.create({
   chipText: { fontWeight: '700', color: colors.ink },
   phoneCard: { gap: space(3), padding: space(4), borderRadius: radius.lg, backgroundColor: colors.chilliTint, marginBottom: space(5) },
   phoneTitle: { fontSize: 17, fontWeight: '800', color: colors.ink },
+  pwCard: { gap: space(3), padding: space(4), borderRadius: radius.lg, borderWidth: 1, borderColor: colors.line, marginTop: space(6) },
   link: { color: colors.chilli, fontWeight: '700', textAlign: 'center', paddingVertical: space(1) },
 });

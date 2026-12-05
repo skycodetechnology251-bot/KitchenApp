@@ -23,6 +23,8 @@ import PlaceScreen from './src/screens/PlaceScreen';
 import WalletScreen from './src/screens/WalletScreen';
 import AddressesScreen from './src/screens/AddressesScreen';
 import AddressFormScreen from './src/screens/AddressFormScreen';
+import AddPhoneScreen from './src/screens/AddPhoneScreen';
+import SignupScreen from './src/screens/SignupScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -66,8 +68,17 @@ function Tabs() {
 }
 
 function Root() {
-  const { ready } = useAuth();
+  const { ready, customer } = useAuth();
   if (!ready) return <View style={{ flex: 1, backgroundColor: colors.paper }}><Loading label="Setting the table…" /></View>;
+
+  // Google sign-ups must add a mobile number before anything else.
+  if (customer?.needs_phone) {
+    return (
+      <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.surface } }}>
+        <Stack.Screen name="AddPhone" component={AddPhoneScreen} />
+      </Stack.Navigator>
+    );
+  }
 
   return (
     <Stack.Navigator
@@ -90,6 +101,7 @@ function Root() {
       <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Your details' }} />
       <Stack.Group screenOptions={{ presentation: 'modal' }}>
         <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
+        <Stack.Screen name="Signup" component={SignupScreen} options={{ title: 'Sign up' }} />
         <Stack.Screen name="Place" component={PlaceScreen} options={{ title: 'Deliver to' }} />
       </Stack.Group>
     </Stack.Navigator>

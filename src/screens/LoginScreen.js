@@ -3,7 +3,7 @@ import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, TextInput,
 import { api } from '../api';
 import { useAuth } from '../state';
 import { colors, mealColors, radius, space, type } from '../theme';
-import { Button, ErrorNote, Screen } from '../ui';
+import { Button, ErrorNote, Field, Screen } from '../ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LoginBanner from '../LoginBanner';
 import { googleAvailable, googleIdToken } from '../google';
@@ -79,8 +79,28 @@ export default function LoginScreen({ navigation, route }) {
       if (!idToken) return; // backed out of the account picker
       const r = await api.google(idToken);
       await login(r.token, r.customer);
-      if (r.customer.needs_profile || r.customer.needs_phone) navigation.replace('Profile', { firstTime: true });
+      // Without a mobile number the app switches to the "add your number" step by itself.
+      if (r.customer.needs_phone) return;
+      if (r.customer.needs_profile) navigation.replace('Profile', { firstTime: true });
       else navigation.goBack();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const [mode, setMode] = useState('mobile'); // mobile | email
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  const withEmail = async () => {
+    setError(null);
+    setBusy(true);
+    try {
+      const r = await api.login(email.trim(), password);
+      await login(r.token, r.customer);
+      navigation.goBack();
     } catch (e) {
       setError(e.message);
     } finally {
@@ -131,6 +151,25 @@ export default function LoginScreen({ navigation, route }) {
             </>
           ) : null}
           {step === 'phone' ? (
+            <View style={styles.tabs} accessibilityRole="tablist">
+              {[['mobile', 'Mobile number'], ['email', 'Email & password']].map(([k, label]) => (
+                <Pressable key={k} onPress={() => { setMode(k); setError(null); }} accessibilityRole="tab" accessibilityState={{ selected: mode === k }}
+                  style={[styles.tab, mode === k && styles.tabOn]}>
+                  <Text style={[styles.tabText, mode === k && { color: colors.ink }]}>{label}</Text>
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
+          {step === 'phone' && mode === 'email' ? (
+            <>
+              <Field value={email} onChangeText={setEmail} placeholder="Email" keyboardType="email-address" autoCapitalize="none"
+                autoComplete="email" textContentType="emailAddress" accessibilityLabel="Email" />
+              <Field value={password} onChangeText={setPassword} placeholder="Password" secureTextEntry autoComplete="password"
+                textContentType="password" accessibilityLabel="Password" onSubmitEditing={withEmail} returnKeyType="go" />
+              <Button title="Log in" onPress={withEmail} loading={busy === true} disabled={!email.includes('@') || !password || !!busy} />
+              <Text style={type.small}>Forgot your password? Log in with your mobile number, then set a new one in Your details.</Text>
+            </>
+          ) : step === 'phone' ? (
             <>
               <Text style={styles.label}>Your mobile number</Text>
               <View style={styles.phoneRow}>
@@ -180,6 +219,9 @@ export default function LoginScreen({ navigation, route }) {
               </Pressable>
             </>
           )}
+          <Pressable onPress={() => navigation.navigate('Signup')} hitSlop={10} accessibilityRole="button">
+            <Text style={[type.body, { textAlign: 'center' }]}>New to Daily Table? <Text style={{ color: colors.chilli, fontWeight: '800' }}>Create account</Text></Text>
+          </Pressable>
         </View>
         </View>
       </Screen>
@@ -205,6 +247,10 @@ const styles = StyleSheet.create({
   google: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 50, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
   googleText: { fontSize: 16, fontWeight: '700', color: colors.ink },
   orSmall: { color: colors.faint, fontSize: 13, fontWeight: '600' },
+  tabs: { flexDirection: 'row', backgroundColor: colors.sunk, borderRadius: radius.md, padding: 4 },
+  tab: { flex: 1, alignItems: 'center', paddingVertical: 9, borderRadius: radius.sm },
+  tabOn: { backgroundColor: colors.surface, shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 6, shadowOffset: { width: 0, height: 2 }, elevation: 2 },
+  tabText: { fontWeight: '700', color: colors.muted, fontSize: 14 },
   hero: { backgroundColor: colors.chilli, paddingHorizontal: space(5), paddingBottom: space(8), borderBottomLeftRadius: 28, borderBottomRightRadius: 28, alignItems: 'center' },
   skipBtn: { alignSelf: 'flex-end', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.18)' },
   skip: { color: '#fff', fontWeight: '700', fontSize: 14 },
