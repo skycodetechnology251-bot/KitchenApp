@@ -140,7 +140,7 @@ export default function LoginScreen({ navigation, route }) {
         <View style={styles.orRow}><View style={styles.orLine} /><Text style={styles.orText}>Log in or sign up</Text><View style={styles.orLine} /></View>
         <View style={{ gap: space(4), marginTop: space(5) }}>
           <ErrorNote message={error} />
-          {step === 'phone' && googleAvailable ? (
+          {step === 'phone' && googleAvailable() ? (
             <>
               <Pressable onPress={withGoogle} disabled={!!busy} accessibilityRole="button" accessibilityLabel="Continue with Google"
                 style={({ pressed }) => [styles.google, pressed && { opacity: 0.85 }, busy && { opacity: 0.6 }]}>

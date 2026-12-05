@@ -1,12 +1,11 @@
 import React, { useState } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { api } from '../api';
-import { API_URL } from '../config';
+import { getSiteUrl } from '../config';
 import { useAuth } from '../state';
 import { colors, radius, space, type } from '../theme';
 import { Button, Checkbox, ErrorNote, Field, PasswordField, Screen } from '../ui';
 
-const SITE = API_URL.replace(/\/api\/v1$/, '');
 
 /**
  * Sign-up: full name, mobile (checked with a code), optional email.
@@ -125,8 +124,8 @@ export default function SignupScreen({ navigation }) {
             <View style={{ gap: space(1) }}>
               <Checkbox checked={terms} onChange={setTerms} accessibilityLabel="I agree to the Terms and Privacy policy">
                 <Text style={type.body}>
-                  I agree to the <Text style={styles.link} onPress={() => Linking.openURL(`${SITE}/legal/terms`)}>Terms</Text> and{' '}
-                  <Text style={styles.link} onPress={() => Linking.openURL(`${SITE}/legal/privacy`)}>Privacy policy</Text> *
+                  I agree to the <Text style={styles.link} onPress={() => Linking.openURL(`${getSiteUrl()}/legal/terms`)}>Terms</Text> and{' '}
+                  <Text style={styles.link} onPress={() => Linking.openURL(`${getSiteUrl()}/legal/privacy`)}>Privacy policy</Text> *
                 </Text>
               </Checkbox>
               {errors.terms ? <Text style={[type.small, { color: colors.bad, marginLeft: 34 }]}>{errors.terms}</Text> : null}

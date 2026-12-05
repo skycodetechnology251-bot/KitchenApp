@@ -5,16 +5,29 @@ import { money } from '../format';
 import { useAuth, usePlace } from '../state';
 import { colors, radius, space, type } from '../theme';
 import { Button, Card, Empty, Screen } from '../ui';
+import { serverHost } from '../config';
+import { useServer } from '../serverContext';
 
 export default function AccountScreen({ navigation }) {
   const { customer, isGuest, logout } = useAuth();
   const { place } = usePlace();
+  const { canChange, changeServer } = useServer();
+  const confirmServer = () => Alert.alert('Change server?', `You are connected to ${serverHost()}. Changing it logs you out on this phone.`, [
+    { text: 'Keep', style: 'cancel' },
+    { text: 'Change', style: 'destructive', onPress: () => changeServer() },
+  ]);
+  const serverLine = canChange ? (
+    <Pressable onPress={confirmServer} accessibilityRole="button" style={{ marginTop: space(5), alignSelf: 'center', padding: space(2) }}>
+      <Text style={type.small}>Connected to {serverHost()} · <Text style={{ color: colors.chilli, fontWeight: '700' }}>Change</Text></Text>
+    </Pressable>
+  ) : null;
 
   if (isGuest) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.paper }} edges={['top']}>
         <Empty title="Hello there" body="Log in with your mobile number to save addresses, use your wallet and order."
           action={<Button title="Log in" onPress={() => navigation.navigate('Login')} />} />
+        {serverLine}
       </SafeAreaView>
     );
   }
@@ -43,6 +56,7 @@ export default function AccountScreen({ navigation }) {
       </View>
 
       <Button kind="outline" title="Log out" onPress={confirmLogout} style={{ marginTop: space(6) }} />
+      {serverLine}
     </Screen>
   );
 }

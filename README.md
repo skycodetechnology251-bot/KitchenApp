@@ -13,14 +13,18 @@ Open that link on an Android phone and install it (allow "install unknown apps" 
 
 To build again without pushing: Actions → Build Android APK → **Run workflow**.
 
-### Point the APK at your server
+### Server address
 
-GitHub → **Settings → Secrets and variables → Actions → Variables → New variable**:
+**Ready-made APK (no variables set):** on first launch the app asks for the website address — the customer types
+e.g. `dailytable.in`. The app checks it is a Daily Table site (`/api/v1/app-info`), keeps it on the phone, and takes the
+Google sign-in client ID from the server. Account → *Connected to … · Change* switches to another site.
+The website's installer puts this APK at `/downloads/daily-table.apk`.
+
+**Branded APK with the address built in (no question on first launch):** GitHub → **Settings → Secrets and variables → Actions → Variables → New variable**:
 
 | Name | Value |
 |---|---|
 | `API_URL` | `https://your-server.com/api/v1` |
-
 | `GOOGLE_WEB_CLIENT_ID` | the **Web** OAuth client ID (same as `GOOGLE_LOGIN_CLIENT_ID` on the server) |
 
 Use **https**: installed Android apps block plain http. Then run the workflow again.

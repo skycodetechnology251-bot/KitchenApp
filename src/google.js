@@ -1,4 +1,5 @@
 import Constants from 'expo-constants';
+import { getServerInfo } from './config';
 
 /*
  * "Continue with Google" using the phone's own Google account picker.
@@ -12,9 +13,11 @@ try {
   lib = null;
 }
 
-export const GOOGLE_WEB_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || Constants.expoConfig?.extra?.googleWebClientId || '';
+// Built into the APK, or (for the ready-made APK) taken from the server the customer connected to.
+const BUILT_CLIENT_ID = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || Constants.expoConfig?.extra?.googleWebClientId || '';
+const clientId = () => BUILT_CLIENT_ID || getServerInfo()?.google_client_id || '';
 
-export const googleAvailable = !!(lib?.GoogleSignin && GOOGLE_WEB_CLIENT_ID);
+export const googleAvailable = () => !!(lib?.GoogleSignin && clientId());
 
 let configured = false;
 
@@ -22,7 +25,7 @@ let configured = false;
 export async function googleIdToken() {
   const { GoogleSignin } = lib;
   if (!configured) {
-    GoogleSignin.configure({ webClientId: GOOGLE_WEB_CLIENT_ID });
+    GoogleSignin.configure({ webClientId: clientId() });
     configured = true;
   }
   await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });

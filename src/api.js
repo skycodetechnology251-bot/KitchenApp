@@ -1,4 +1,4 @@
-import { API_URL } from './config';
+import { getApiUrl } from './config';
 
 let authToken = null;
 let onUnauthorized = null;
@@ -17,7 +17,7 @@ export class ApiError extends Error {
 async function request(method, path, body) {
   let res;
   try {
-    res = await fetch(`${API_URL}${path}`, {
+    res = await fetch(`${getApiUrl()}${path}`, {
       method,
       headers: {
         Accept: 'application/json',

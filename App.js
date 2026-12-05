@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -26,6 +26,9 @@ import AddressFormScreen from './src/screens/AddressFormScreen';
 import AddPhoneScreen from './src/screens/AddPhoneScreen';
 import SignupScreen from './src/screens/SignupScreen';
 import HealthScreen from './src/screens/HealthScreen';
+import ServerScreen from './src/screens/ServerScreen';
+import { BUILT_IN_SERVER, forgetServer, loadServer, refreshServerInfo } from './src/config';
+import { ServerContext } from './src/serverContext';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -120,18 +123,45 @@ function Root() {
 }
 
 export default function App() {
+  // null = still reading the phone, false = ask for the server, true = connected
+  const [connected, setConnected] = useState(null);
+  const [session, setSession] = useState(0); // a new value remounts everything after a server change
+
+  useEffect(() => {
+    loadServer().then((ok) => {
+      setConnected(ok);
+      if (ok) refreshServerInfo();
+    });
+  }, []);
+
+  const server = React.useMemo(() => ({
+    canChange: !BUILT_IN_SERVER,
+    changeServer: async () => { await forgetServer(); setConnected(false); },
+  }), []);
+
+  if (connected === null) return <View style={{ flex: 1, backgroundColor: colors.paper }} />;
+
   return (
     <SafeAreaProvider>
-      <AuthProvider>
-        <PlaceProvider>
-          <BasketProvider>
-            <NavigationContainer theme={navTheme}>
-              <StatusBar style="dark" />
-              <Root />
-            </NavigationContainer>
-          </BasketProvider>
-        </PlaceProvider>
-      </AuthProvider>
+      {connected ? (
+        <ServerContext.Provider value={server}>
+          <AuthProvider key={session}>
+            <PlaceProvider>
+              <BasketProvider>
+                <NavigationContainer theme={navTheme}>
+                  <StatusBar style="dark" />
+                  <Root />
+                </NavigationContainer>
+              </BasketProvider>
+            </PlaceProvider>
+          </AuthProvider>
+        </ServerContext.Provider>
+      ) : (
+        <>
+          <StatusBar style="dark" />
+          <ServerScreen onConnected={() => { setSession((n) => n + 1); setConnected(true); }} />
+        </>
+      )}
     </SafeAreaProvider>
   );
 }
