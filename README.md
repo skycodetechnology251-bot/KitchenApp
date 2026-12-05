@@ -5,11 +5,11 @@ It talks to the Daily Table Laravel backend (`/api/v1`).
 
 ## Get the APK
 
-Every push to `main` builds an APK on GitHub:
+Every push to `main` builds an APK on GitHub (about 10 minutes) and publishes it as a Release.
 
-1. Open the **Actions** tab → **Build Android APK** → the latest run.
-2. When it is green (about 15–20 minutes), scroll to **Artifacts** and download **daily-table-apk**.
-3. Unzip it and open `daily-table-N.apk` on an Android phone (allow "install unknown apps" when asked).
+**Latest APK:** https://github.com/skycodetechnology251-bot/KitchenApp/releases/latest/download/daily-table.apk
+
+Open that link on an Android phone and install it (allow "install unknown apps" when asked). Older builds are on the **Releases** page; each run's APK is also under Actions → run → **Artifacts**.
 
 To build again without pushing: Actions → Build Android APK → **Run workflow**.
 

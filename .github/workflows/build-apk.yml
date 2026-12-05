@@ -11,6 +11,9 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: write   # to publish the APK as a GitHub Release
+
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -61,9 +64,22 @@ jobs:
         run: |
           mkdir -p dist
           cp android/app/build/outputs/apk/release/app-release.apk "dist/daily-table-${GITHUB_RUN_NUMBER}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk dist/daily-table.apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: daily-table-apk
           path: dist/*.apk
           retention-days: 30
+
+      # A Release gives a permanent download link that opens on any phone:
+      # https://github.com/<owner>/<repo>/releases/latest/download/daily-table.apk
+      - name: Publish as a GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="build-${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" dist/daily-table.apk "dist/daily-table-${GITHUB_RUN_NUMBER}.apk" \
+            --title "Daily Table app · build ${GITHUB_RUN_NUMBER}" \
+            --notes "Android APK built from ${GITHUB_SHA::7}. Download daily-table.apk on your phone and open it to install." \
+            --latest
