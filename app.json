@@ -34,10 +34,17 @@
         {
           "locationWhenInUsePermission": "Daily Table uses your location to find the kitchen that delivers to you."
         }
+      ],
+      [
+        "@react-native-google-signin/google-signin",
+        {
+          "iosUrlScheme": "com.googleusercontent.apps.REPLACE-WITH-IOS-CLIENT-ID"
+        }
       ]
     ],
     "extra": {
-      "apiUrl": "http://192.168.1.10:8000/api/v1"
+      "apiUrl": "http://192.168.1.10:8000/api/v1",
+      "googleWebClientId": ""
     }
   }
 }

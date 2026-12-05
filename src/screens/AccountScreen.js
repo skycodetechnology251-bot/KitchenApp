@@ -27,7 +27,7 @@ export default function AccountScreen({ navigation }) {
   return (
     <Screen>
       <Text style={type.display}>{customer?.name || 'Your account'}</Text>
-      <Text style={[type.small, { marginTop: space(1) }]}>+91 {customer?.phone}</Text>
+      <Text style={[type.small, { marginTop: space(1) }]}>{customer?.phone ? `+91 ${customer.phone}` : customer?.email || 'Add your mobile number in Your details'}</Text>
 
       <Card onPress={() => navigation.navigate('Wallet')} style={styles.wallet} accessibilityLabel="Wallet">
         <Text style={[type.label, { color: '#F6D9CC' }]}>Wallet</Text>
@@ -36,7 +36,7 @@ export default function AccountScreen({ navigation }) {
       </Card>
 
       <View style={styles.list}>
-        <Item label="Your details" sub="Name, diet and allergies" onPress={() => navigation.navigate('Profile')} />
+        <Item label="Your details" sub={customer?.needs_phone ? 'Add your mobile number' : 'Name, mobile, diet and allergies'} onPress={() => navigation.navigate('Profile')} />
         <Item label="Saved addresses" sub="Home, office and more" onPress={() => navigation.navigate('Addresses')} />
         <Item label="Delivery location" sub={place ? `${place.label} · ${place.branch.name}` : 'Not set'} onPress={() => navigation.navigate('Place')} last />
       </View>

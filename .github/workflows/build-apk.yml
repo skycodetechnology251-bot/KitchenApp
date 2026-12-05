@@ -2,7 +2,8 @@
 # Download it from the run page → "Artifacts" → daily-table-apk.
 #
 # Set the server the app talks to in GitHub → Settings → Secrets and variables → Actions → Variables:
-#   API_URL = https://your-server/api/v1
+#   API_URL                = https://your-server/api/v1
+#   GOOGLE_WEB_CLIENT_ID   = the Web client ID used for "Continue with Google" (same as GOOGLE_LOGIN_CLIENT_ID on the server)
 name: Build Android APK
 
 on:
@@ -16,15 +17,16 @@ jobs:
     timeout-minutes: 45
     env:
       EXPO_PUBLIC_API_URL: ${{ vars.API_URL }}
+      EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
       NODE_OPTIONS: --max-old-space-size=4096
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
@@ -42,6 +44,18 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease --no-daemon
+
+      - name: Show the signing fingerprint (for Google sign-in)
+        continue-on-error: true
+        run: |
+          SHA1=$(keytool -list -v -keystore android/app/debug.keystore -alias androiddebugkey -storepass android -keypass android | grep -m1 'SHA1:' | sed 's/.*SHA1: //')
+          echo "Add an Android OAuth client in Google Cloud with package in.dailytable.app and SHA-1: $SHA1"
+          {
+            echo "### Google sign-in setup"
+            echo "In Google Cloud → Credentials, create an **Android** OAuth client with:"
+            echo "- Package name: \`in.dailytable.app\`"
+            echo "- SHA-1: \`$SHA1\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Name the file
         run: |

@@ -6,6 +6,7 @@ import { colors, mealColors, radius, space, type } from '../theme';
 import { Button, ErrorNote, Screen } from '../ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import LoginBanner from '../LoginBanner';
+import { googleAvailable, googleIdToken } from '../google';
 import { store } from '../storage';
 
 // Shown until the server sends banners from Admin → Banners (and when offline).
@@ -70,6 +71,23 @@ export default function LoginScreen({ navigation, route }) {
     }
   };
 
+  const withGoogle = async () => {
+    setError(null);
+    setBusy('google');
+    try {
+      const idToken = await googleIdToken();
+      if (!idToken) return; // backed out of the account picker
+      const r = await api.google(idToken);
+      await login(r.token, r.customer);
+      if (r.customer.needs_profile || r.customer.needs_phone) navigation.replace('Profile', { firstTime: true });
+      else navigation.goBack();
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const onCode = (v) => {
     const digits = v.replace(/\D/g, '').slice(0, 6);
     setCode(digits);
@@ -102,6 +120,16 @@ export default function LoginScreen({ navigation, route }) {
         <View style={styles.orRow}><View style={styles.orLine} /><Text style={styles.orText}>Log in or sign up</Text><View style={styles.orLine} /></View>
         <View style={{ gap: space(4), marginTop: space(5) }}>
           <ErrorNote message={error} />
+          {step === 'phone' && googleAvailable ? (
+            <>
+              <Pressable onPress={withGoogle} disabled={!!busy} accessibilityRole="button" accessibilityLabel="Continue with Google"
+                style={({ pressed }) => [styles.google, pressed && { opacity: 0.85 }, busy && { opacity: 0.6 }]}>
+                <GoogleMark />
+                <Text style={styles.googleText}>{busy === 'google' ? 'Signing in…' : 'Continue with Google'}</Text>
+              </Pressable>
+              <View style={styles.orRow}><View style={styles.orLine} /><Text style={styles.orSmall}>or</Text><View style={styles.orLine} /></View>
+            </>
+          ) : null}
           {step === 'phone' ? (
             <>
               <Text style={styles.label}>Your mobile number</Text>
@@ -121,7 +149,7 @@ export default function LoginScreen({ navigation, route }) {
                   onSubmitEditing={() => phone.length === 10 && sendCode()}
                 />
               </View>
-              <Button title="Continue" onPress={sendCode} loading={busy} disabled={phone.length !== 10} />
+              <Button title="Continue" onPress={sendCode} loading={busy === true} disabled={phone.length !== 10 || !!busy} />
               <Text style={type.small}>We’ll send a 6-digit code by SMS.</Text>
             </>
           ) : (
@@ -146,7 +174,7 @@ export default function LoginScreen({ navigation, route }) {
                 accessibilityLabel="6-digit code"
               />
               {devCode ? <Text style={[type.small, { color: colors.info }]}>Test mode: your code is {devCode}</Text> : null}
-              <Button title="Log in" onPress={() => verify()} loading={busy} disabled={code.length !== 6} />
+              <Button title="Log in" onPress={() => verify()} loading={busy === true} disabled={code.length !== 6 || !!busy} />
               <Pressable onPress={() => { setStep('phone'); setCode(''); setError(null); }} hitSlop={10}>
                 <Text style={styles.link}>Change number or send again</Text>
               </Pressable>
@@ -159,7 +187,24 @@ export default function LoginScreen({ navigation, route }) {
   );
 }
 
+/** The four-colour Google "G", drawn with views so no image file is needed. */
+function GoogleMark() {
+  const q = (c, r) => ({ position: 'absolute', width: 20, height: 20, borderRadius: 10, borderWidth: 3.2, borderColor: 'transparent', [r]: c, transform: [{ rotate: '-45deg' }] });
+  return (
+    <View style={{ width: 20, height: 20 }} accessibilityElementsHidden>
+      <View style={q('#EA4335', 'borderTopColor')} />
+      <View style={q('#FBBC05', 'borderLeftColor')} />
+      <View style={q('#34A853', 'borderBottomColor')} />
+      <View style={q('#4285F4', 'borderRightColor')} />
+      <View style={{ position: 'absolute', right: 0, top: 8.4, width: 9, height: 3.2, backgroundColor: '#4285F4' }} />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  google: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, minHeight: 50, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface },
+  googleText: { fontSize: 16, fontWeight: '700', color: colors.ink },
+  orSmall: { color: colors.faint, fontSize: 13, fontWeight: '600' },
   hero: { backgroundColor: colors.chilli, paddingHorizontal: space(5), paddingBottom: space(8), borderBottomLeftRadius: 28, borderBottomRightRadius: 28, alignItems: 'center' },
   skipBtn: { alignSelf: 'flex-end', paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.18)' },
   skip: { color: '#fff', fontWeight: '700', fontSize: 14 },

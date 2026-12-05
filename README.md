@@ -21,7 +21,15 @@ GitHub → **Settings → Secrets and variables → Actions → Variables → Ne
 |---|---|
 | `API_URL` | `https://your-server.com/api/v1` |
 
+| `GOOGLE_WEB_CLIENT_ID` | the **Web** OAuth client ID (same as `GOOGLE_LOGIN_CLIENT_ID` on the server) |
+
 Use **https**: installed Android apps block plain http. Then run the workflow again.
+
+### Continue with Google
+
+The Google button shows in the APK once `GOOGLE_WEB_CLIENT_ID` is set (it is hidden in Expo Go, which can't run native Google sign-in). In the same Google Cloud project, also create an **Android** OAuth client with package `in.dailytable.app` and the SHA-1 shown on each build's summary page (Actions → run → Summary). Without it Google says "developer error".
+
+People who sign in with Google are asked for their mobile number (checked by SMS code) before their first order.
 
 The APK is signed with a test key, which is fine for sharing with your team. For the Play Store, build an `.aab` with your own key (`eas build -p android --profile production`).
 

@@ -8,7 +8,7 @@ import { BottomBar, Button, Divider, Empty, ErrorNote, FoodMark, Row, Screen, St
 
 /** Cart: items, cooking note, wallet, bill details, address, and a big Place order button. */
 export default function BasketScreen({ navigation }) {
-  const { isGuest, refresh } = useAuth();
+  const { isGuest, refresh, customer } = useAuth();
   const { place } = usePlace();
   const { basket, lines, count, subtotal, setQty, clear } = useBasket();
   const [addresses, setAddresses] = useState([]);
@@ -127,6 +127,16 @@ export default function BasketScreen({ navigation }) {
           </View>
         ) : (
           <>
+            {customer?.needs_phone ? (
+              <Pressable onPress={() => navigation.navigate('Profile')} style={[styles.section, styles.walletRow, { backgroundColor: colors.chilliTint }]} accessibilityRole="button">
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.itemName}>Add your mobile number</Text>
+                  <Text style={type.small}>The rider needs it. Takes a few seconds.</Text>
+                </View>
+                <Text style={styles.link}>Add ›</Text>
+              </Pressable>
+            ) : null}
+
             {/* Wallet */}
             <View style={[styles.section, styles.walletRow]}>
               <View style={styles.walletIcon}><Text style={{ color: colors.ok, fontWeight: '900' }}>₹</Text></View>
@@ -177,9 +187,9 @@ export default function BasketScreen({ navigation }) {
 
       {!isGuest ? (
         <BottomBar>
-          <Pressable onPress={placeOrder} disabled={!quote || !addressId || placing} accessibilityRole="button"
+          <Pressable onPress={placeOrder} disabled={!quote || !addressId || placing || !!customer?.needs_phone} accessibilityRole="button"
             accessibilityLabel={`Place order, ${money(quote?.total ?? subtotal)}`}
-            style={({ pressed }) => [styles.place, (!quote || !addressId) && { opacity: 0.45 }, pressed && { opacity: 0.85 }]}>
+            style={({ pressed }) => [styles.place, (!quote || !addressId || customer?.needs_phone) && { opacity: 0.45 }, pressed && { opacity: 0.85 }]}>
             <View>
               <Text style={styles.placeBig}>{money(quote?.total ?? subtotal)}</Text>
               <Text style={styles.placeSmall}>TOTAL</Text>

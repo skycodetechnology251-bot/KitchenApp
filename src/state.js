@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 import { api, setToken, setUnauthorizedHandler } from './api';
 import { store } from './storage';
 import { dayLabel } from './format';
+import { googleSignOut } from './google';
 
 /* ---------------- Auth ---------------- */
 
@@ -15,6 +16,7 @@ export function AuthProvider({ children }) {
 
   const logout = useCallback(async (callServer = true) => {
     if (callServer) { try { await api.logout(); } catch { /* already gone */ } }
+    googleSignOut();
     setToken(null);
     setTok(null);
     setCustomer(null);

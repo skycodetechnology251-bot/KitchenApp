@@ -51,6 +51,9 @@ export const api = {
   // Login
   requestOtp: (phone) => request('POST', '/auth/otp/request', { phone }),
   verifyOtp: (phone, code) => request('POST', '/auth/otp/verify', { phone, code, device_name: 'customer-app' }),
+  google: (idToken) => request('POST', '/auth/google', { id_token: idToken, device_name: 'customer-app' }),
+  phoneOtp: (phone) => request('POST', '/me/phone/otp', { phone }),
+  phoneVerify: (phone, code) => request('POST', '/me/phone', { phone, code }).then((r) => r.data),
   logout: () => request('POST', '/auth/logout'),
   me: () => request('GET', '/me').then((r) => r.data),
   updateMe: (body) => request('PUT', '/me', body).then((r) => r.data),
