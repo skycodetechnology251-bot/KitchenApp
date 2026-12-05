@@ -18,9 +18,11 @@ jobs:
           tools: composer:v2
       - name: Install PHP packages (production only)
         run: composer install --no-dev --no-scripts --prefer-dist --no-interaction --no-progress --optimize-autoloader
-      - name: Zip vendor and lock file
+      - name: Zip vendor, lock file and composer.phar
         run: |
-          zip -qr laravel-vendor.zip vendor composer.lock
+          cp "$(command -v composer)" composer.phar
+          php composer.phar --version
+          zip -qr laravel-vendor.zip vendor composer.lock composer.phar
           ls -la laravel-vendor.zip
       - name: Publish release
         env:
