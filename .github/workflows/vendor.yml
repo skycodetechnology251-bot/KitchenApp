@@ -1,0 +1,32 @@
+# Downloads the backend's PHP packages from composer.json and publishes them as a release
+# (not marked "latest", so the app's APK download link is unaffected).
+name: Build Laravel vendor
+on:
+  push:
+    branches: [server-vendor]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+      - name: Install PHP packages (production only)
+        run: composer install --no-dev --no-scripts --prefer-dist --no-interaction --no-progress --optimize-autoloader
+      - name: Zip vendor and lock file
+        run: |
+          zip -qr laravel-vendor.zip vendor composer.lock
+          ls -la laravel-vendor.zip
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "laravel-vendor-${GITHUB_RUN_NUMBER}" laravel-vendor.zip \
+            --target server-vendor --title "Laravel packages ${GITHUB_RUN_NUMBER}" \
+            --notes "PHP packages for the Daily Table backend (built from composer.json, PHP 8.2)." \
+            --latest=false
