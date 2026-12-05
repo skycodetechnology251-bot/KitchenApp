@@ -60,7 +60,7 @@ export default function ProfileScreen({ navigation, route }) {
   const [newPw, setNewPw] = useState('');
   const [pwBusy, setPwBusy] = useState(false);
   const [pwDone, setPwDone] = useState(false);
-  const pwOk = newPw.length >= 8 && /[A-Za-z]/.test(newPw) && /\d/.test(newPw);
+  const pwOk = newPw.length >= 8;
 
   const savePassword = async () => {
     setError(null);
@@ -165,7 +165,7 @@ export default function ProfileScreen({ navigation, route }) {
             {!customer?.email ? <Field value={pwEmail} onChangeText={setPwEmail} placeholder="Email" keyboardType="email-address" autoCapitalize="none" autoComplete="email" accessibilityLabel="Email" /> : null}
             {customer?.has_password ? <Field value={current} onChangeText={setCurrent} placeholder="Current password" secureTextEntry autoComplete="password" accessibilityLabel="Current password" /> : null}
             <Field value={newPw} onChangeText={(v) => { setNewPw(v); setPwDone(false); }} placeholder="New password" secureTextEntry autoComplete="new-password"
-              accessibilityLabel="New password" hint="At least 8 characters, with letters and numbers." />
+              accessibilityLabel="New password" hint="At least 8 characters." />
             {pwDone ? <Text style={[type.small, { color: colors.ok, fontWeight: '700' }]}>Password saved.</Text> : null}
             <Button kind="outline" title={customer?.has_password ? 'Change password' : 'Save password'} onPress={savePassword} loading={pwBusy}
               disabled={!pwOk || (customer?.has_password && !current) || (!customer?.email && !pwEmail.includes('@'))} />

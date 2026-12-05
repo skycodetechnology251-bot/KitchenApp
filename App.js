@@ -25,6 +25,7 @@ import AddressesScreen from './src/screens/AddressesScreen';
 import AddressFormScreen from './src/screens/AddressFormScreen';
 import AddPhoneScreen from './src/screens/AddPhoneScreen';
 import SignupScreen from './src/screens/SignupScreen';
+import HealthScreen from './src/screens/HealthScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -80,6 +81,15 @@ function Root() {
     );
   }
 
+  // Right after sign-up: the food & health form (Save or Skip for now), once.
+  if (customer?.needs_health) {
+    return (
+      <Stack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.surface } }}>
+        <Stack.Screen name="HealthFirst" component={HealthScreen} />
+      </Stack.Navigator>
+    );
+  }
+
   return (
     <Stack.Navigator
       screenOptions={{
@@ -99,6 +109,7 @@ function Root() {
       <Stack.Screen name="Addresses" component={AddressesScreen} options={{ title: 'Saved addresses' }} />
       <Stack.Screen name="AddressForm" component={AddressFormScreen} options={{ title: 'Address' }} />
       <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Your details' }} />
+      <Stack.Screen name="Health" component={HealthScreen} options={{ title: 'Food & health' }} initialParams={{ edit: true }} />
       <Stack.Group screenOptions={{ presentation: 'modal' }}>
         <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
         <Stack.Screen name="Signup" component={SignupScreen} options={{ title: 'Sign up' }} />

@@ -15,6 +15,10 @@ export const colors = {
   chilliInk: '#C2271D',
   chilliTint: '#FDECEB',
 
+  go: '#1F8A4C',        // Create account / Save (green confirm buttons)
+  goDark: '#18703D',
+  goTint: '#E6F4EC',
+
   ok: '#1BA672',
   okTint: '#E7F6EF',
   okDark: '#147C55',

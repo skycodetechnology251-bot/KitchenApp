@@ -37,6 +37,7 @@ export default function AccountScreen({ navigation }) {
 
       <View style={styles.list}>
         <Item label="Your details" sub={customer?.needs_phone ? 'Add your mobile number' : 'Name, mobile, diet and allergies'} onPress={() => navigation.navigate('Profile')} />
+        <Item label="Food & health" sub="Food type, allergies, spice, health needs" onPress={() => navigation.navigate('Health', { edit: true })} />
         <Item label="Saved addresses" sub="Home, office and more" onPress={() => navigation.navigate('Addresses')} />
         <Item label="Delivery location" sub={place ? `${place.label} · ${place.branch.name}` : 'Not set'} onPress={() => navigation.navigate('Place')} last />
       </View>

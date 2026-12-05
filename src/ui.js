@@ -55,6 +55,7 @@ export function Button({ title, onPress, kind = 'primary', loading, disabled, st
 const kinds = {
   primary: { bg: colors.chilli, fg: '#fff', border: colors.chilli },
   green: { bg: colors.ok, fg: '#fff', border: colors.ok },
+  go: { bg: colors.go, fg: '#fff', border: colors.go },
   dark: { bg: colors.ink, fg: '#fff', border: colors.ink },
   outline: { bg: colors.surface, fg: colors.chilli, border: colors.chilli },
   plain: { bg: colors.surface, fg: colors.ink, border: colors.line },
@@ -69,6 +70,36 @@ export function Field({ label, hint, error, style, ...props }) {
       <TextInput placeholderTextColor={colors.faint} style={[styles.input, error && { borderColor: colors.bad }]} {...props} />
       {error ? <Text style={[type.small, { color: colors.bad }]}>{error}</Text> : hint ? <Text style={type.small}>{hint}</Text> : null}
     </View>
+  );
+}
+
+/** Text field with a Show / Hide button for passwords. */
+export function PasswordField({ label, hint, error, value, onChangeText, placeholder, autoComplete = 'password', ...props }) {
+  const [shown, setShown] = React.useState(false);
+  return (
+    <View style={{ gap: space(1.5) }}>
+      {label ? <Text style={styles.fieldLabel}>{label}</Text> : null}
+      <View>
+        <TextInput value={value} onChangeText={onChangeText} placeholder={placeholder} placeholderTextColor={colors.faint}
+          secureTextEntry={!shown} autoCapitalize="none" autoCorrect={false} autoComplete={autoComplete}
+          style={[styles.input, { paddingRight: 76 }, error && { borderColor: colors.bad }]} accessibilityLabel={label || placeholder} {...props} />
+        <Pressable onPress={() => setShown(!shown)} hitSlop={8} accessibilityRole="button" accessibilityLabel={shown ? 'Hide password' : 'Show password'} style={styles.pwToggle}>
+          <Text style={styles.pwToggleText}>{shown ? 'Hide' : 'Show'}</Text>
+        </Pressable>
+      </View>
+      {error ? <Text style={[type.small, { color: colors.bad }]}>{error}</Text> : hint ? <Text style={type.small}>{hint}</Text> : null}
+    </View>
+  );
+}
+
+/** Square checkbox with a label (label can contain links). */
+export function Checkbox({ checked, onChange, children, accessibilityLabel }) {
+  return (
+    <Pressable onPress={() => onChange(!checked)} accessibilityRole="checkbox" accessibilityState={{ checked: !!checked }} accessibilityLabel={accessibilityLabel}
+      style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space(3) }} hitSlop={6}>
+      <View style={[styles.box, checked && styles.boxOn]}>{checked ? <Text style={styles.boxTick}>✓</Text> : null}</View>
+      <View style={{ flex: 1 }}>{typeof children === 'string' ? <Text style={type.body}>{children}</Text> : children}</View>
+    </Pressable>
   );
 }
 
@@ -293,5 +324,10 @@ const styles = StyleSheet.create({
   plate: { width: 88, height: 88, borderRadius: 44, backgroundColor: colors.chilliTint, alignItems: 'center', justifyContent: 'center' },
   plateInner: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.surface, borderWidth: 3, borderColor: '#F8C9C5' },
   error: { flexDirection: 'row', alignItems: 'center', gap: space(3), backgroundColor: colors.badTint, padding: space(3), borderRadius: radius.md, marginBottom: space(4) },
+  pwToggle: { position: 'absolute', right: 6, top: 0, bottom: 0, justifyContent: 'center', paddingHorizontal: space(3) },
+  pwToggleText: { color: colors.go, fontWeight: '800', fontSize: 14 },
+  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: colors.faint, alignItems: 'center', justifyContent: 'center', marginTop: 1, backgroundColor: colors.surface },
+  boxOn: { backgroundColor: colors.go, borderColor: colors.go },
+  boxTick: { color: '#fff', fontWeight: '900', fontSize: 13, lineHeight: 15 },
   bottomBar: { backgroundColor: colors.surface, paddingHorizontal: space(4), paddingTop: space(3), paddingBottom: space(3), ...shadow, shadowOffset: { width: 0, height: -4 } },
 });

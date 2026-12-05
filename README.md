@@ -33,7 +33,9 @@ The Google button shows in the APK once `GOOGLE_WEB_CLIENT_ID` is set (it is hid
 
 - **Mobile number** + SMS code
 - **Google** — new Google users must add a mobile number (checked by SMS code) before the app opens, so they can also log in with it later
-- **Email & password** — sign up with name, email, mobile (checked by code) and password; anyone can add or change a password in Your details
+- **Email & password** — sign-up asks full name, mobile (checked by code), optional email; password + confirm are required only when an email is added; Terms & Privacy checkbox. Anyone can add or change a password in Your details
+
+Right after sign-up the app shows **Tell us how you eat**: food type (required), allergies, a health-details consent box that unlocks health needs, weight and height rulers, spice level (Medium by default) and dislikes. Save or Skip for now; edit later in Account → Food & health.
 
 The APK is signed with a test key, which is fine for sharing with your team. For the Play Store, build an `.aab` with your own key (`eas build -p android --profile production`).
 
