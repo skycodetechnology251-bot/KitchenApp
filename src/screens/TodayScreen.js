@@ -6,13 +6,14 @@ import { api } from '../api';
 import { addDays, isoDate, money, timeLeft } from '../format';
 import { useAuth, useBasket, usePlace } from '../state';
 import { colors, mealColor, radius, shadow, space, type } from '../theme';
-import { AddButton, Button, Chip, DishImage, Empty, ErrorNote, FoodMark, Pill, Row, SearchBar, SectionTitle } from '../ui';
+import { AddButton, Button, Chip, DishImage, Empty, ErrorNote, FoodMark, OfferRibbon, Pill, RatingPill, Row, SearchBar, SectionTitle } from '../ui';
 
 const FILTERS = [
-  { key: 'veg', label: 'Pure veg', test: (i) => i.dish.food_type === 'veg' },
+  { key: 'veg', label: 'Pure Veg', test: (i) => i.dish.food_type === 'veg' },
+  { key: 'rated', label: 'Rating 4.0+', test: (i) => (i.dish.rating ?? 0) >= 4 },
+  { key: 'offers', label: 'Offers', test: (i) => !!i.was_price },
   { key: 'protein', label: 'High protein', test: (i) => (i.dish.nutrition.protein_g || 0) >= 20 },
   { key: 'light', label: 'Under 450 kcal', test: (i) => i.dish.nutrition.calories && i.dish.nutrition.calories < 450 },
-  { key: 'budget', label: 'Under ₹120', test: (i) => i.price < 120 },
 ];
 
 /** Home: location, search, meals of the day, and the dishes for the meal that is open now. */
@@ -132,6 +133,16 @@ export default function TodayScreen({ navigation }) {
               ))}
             </ScrollView>
 
+            {/* Meal plan nudge */}
+            <Pressable onPress={() => (isGuest ? navigation.navigate('Login', { reason: 'Log in to start a meal plan.' }) : navigation.navigate('Plans'))} accessibilityRole="button" style={styles.planCard}>
+              <View style={styles.planIcon}><Text style={{ color: '#fff', fontSize: 18, fontWeight: '800' }}>↻</Text></View>
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontWeight: '800', color: colors.ink, fontSize: 15 }}>Lunch sorted, every weekday</Text>
+                <Text style={type.small}>Start a meal plan — we order for you each day.</Text>
+              </View>
+              <Text style={{ color: colors.faint, fontSize: 20 }}>›</Text>
+            </Pressable>
+
             {current ? (
               <SectionTitle style={{ marginHorizontal: space(4), marginTop: 0 }}>
                 {`${items.length} ${current.meal.name} dishes${current.meal.is_open && left ? ` · order in ${left}` : ''}`}
@@ -140,7 +151,7 @@ export default function TodayScreen({ navigation }) {
 
             {/* Dish cards */}
             <View style={{ paddingHorizontal: space(4), gap: space(5) }}>
-              {items.length === 0 ? <Text style={[type.small, { textAlign: 'center', paddingVertical: space(6) }]}>No dishes match. Try removing a filter or pick another meal.</Text> : null}
+              {items.length === 0 ? <Text style={[type.small, { textAlign: 'center', paddingVertical: space(6) }]}>Nothing matches those filters — loosen one and the menu comes back.</Text> : null}
               {items.map((item) => (
                 <DishCard key={item.menu_item_id} item={item} closed={!current.meal.is_open} slot={current.meal.slot_label}
                   qty={qtyOf(ctx, item.menu_item_id)}
@@ -177,28 +188,38 @@ export default function TodayScreen({ navigation }) {
   );
 }
 
+/**
+ * Scan order: 1) the photo, 2) bold name + green rating, 3) muted practical details.
+ * Offers wear the blue→gold ribbon so they never compete with the red ADD.
+ */
 function DishCard({ item, qty, onQty, onOpen, closed, slot }) {
   const d = item.dish;
+  const off = item.was_price ? Math.round(item.was_price - item.price) : 0;
   return (
-    <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${d.name}, ${money(item.price)}`} style={[styles.card, item.sold_out && { opacity: 0.6 }]}>
+    <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${d.name}, ${money(item.price)}`} style={[styles.card, (item.sold_out || closed) && { opacity: 0.7 }]}>
       <View>
         <DishImage uri={d.photo_url} name={d.name} style={styles.cardImg} />
         <View style={styles.imgShade} />
-        <View style={styles.imgMark}><FoodMark type={d.food_type} size={14} /></View>
-        {item.sold_out ? <Text style={styles.imgOffer}>SOLD OUT</Text>
-          : item.portions_left <= 5 ? <Text style={styles.imgOffer}>ONLY {item.portions_left} LEFT</Text>
-          : d.nutrition.protein_g >= 20 ? <Text style={styles.imgOffer}>{Math.round(d.nutrition.protein_g)}g PROTEIN</Text> : null}
+        {off ? <OfferRibbon amount={off} style={styles.ribbon} />
+          : item.sold_out ? <Text style={styles.imgOffer}>All gone for today</Text>
+          : item.portions_left <= 5 ? <Text style={styles.imgOffer}>Only {item.portions_left} left — hurry!</Text> : null}
       </View>
       <View style={styles.cardBody}>
-        <View style={{ flex: 1, gap: 4 }}>
-          <Text style={styles.cardName} numberOfLines={1}>{d.name}</Text>
-          <Row style={{ gap: 6 }}>
-            {d.nutrition.calories ? <Pill tone="ok" solid>{d.nutrition.calories} kcal</Pill> : null}
-            <Text style={type.small}>{money(item.price)} · {slot}</Text>
-          </Row>
-          {d.description ? <Text style={type.small} numberOfLines={1}>{d.description}</Text> : null}
+        <View style={styles.cardRow}>
+          <View style={[styles.cardRow, { flex: 1, gap: 6 }]}>
+            <FoodMark type={d.food_type} size={14} />
+            <Text style={styles.cardName} numberOfLines={1}>{d.name}</Text>
+          </View>
+          <RatingPill dish={d} />
         </View>
-        {!item.sold_out ? <AddButton value={qty} onChange={onQty} max={item.portions_left} label={d.name} disabled={closed} /> : null}
+        <View style={[styles.cardRow, { marginTop: 4 }]}>
+          <Text style={[type.small, { flex: 1 }]} numberOfLines={1}>{d.nutrition.calories ? `${d.nutrition.calories} kcal` : d.food_type_label}{d.nutrition.protein_g >= 20 ? ' · High protein' : ''}</Text>
+          <Text style={styles.cardPrice}>{item.was_price ? <Text style={styles.was}>{money(item.was_price)} </Text> : null}{money(item.price)}</Text>
+        </View>
+        <View style={styles.cardFoot}>
+          <Text style={[type.small, { flex: 1 }]} numberOfLines={1}>🛵  {closed ? 'Orders closed' : slot}</Text>
+          {!item.sold_out ? <AddButton value={qty} onChange={onQty} max={item.portions_left} label={d.name} disabled={closed} /> : null}
+        </View>
       </View>
     </Pressable>
   );
@@ -233,13 +254,20 @@ const styles = StyleSheet.create({
   mealCircle: { width: 70, height: 70, borderRadius: 35 },
   mealName: { marginTop: 6, fontSize: 14, fontWeight: '600', color: colors.muted },
   mealTime: { fontSize: 11.5, color: colors.ok, fontWeight: '600', marginTop: 1 },
-  card: { borderRadius: radius.xl, backgroundColor: colors.surface, ...shadow },
-  cardImg: { width: '100%', height: 190, borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl },
-  imgShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 60, backgroundColor: 'rgba(0,0,0,0.18)' },
+  card: { borderRadius: radius.xl, backgroundColor: colors.surface, padding: space(2.5), ...shadow },
+  cardImg: { width: '100%', aspectRatio: 16 / 9, borderRadius: radius.lg },
+  imgShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 56, backgroundColor: 'rgba(0,0,0,0.2)', borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg },
+  ribbon: { position: 'absolute', left: 0, bottom: 12 },
+  planCard: { flexDirection: 'row', alignItems: 'center', gap: space(3), marginHorizontal: space(4), marginBottom: space(4), padding: space(3), borderRadius: radius.lg, backgroundColor: colors.surface, ...shadow },
+  planIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: colors.offerBlue, alignItems: 'center', justifyContent: 'center', borderRightWidth: 8, borderRightColor: colors.offerGold },
   imgMark: { position: 'absolute', top: 12, left: 12 },
-  imgOffer: { position: 'absolute', left: 14, bottom: 12, color: '#fff', fontWeight: '900', fontSize: 15, letterSpacing: 0.4 },
-  cardBody: { flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(4) },
-  cardName: { fontSize: 18, fontWeight: '800', color: colors.ink },
+  imgOffer: { position: 'absolute', left: 12, bottom: 12, color: '#fff', fontWeight: '800', fontSize: 14 },
+  cardBody: { paddingHorizontal: space(1.5), paddingTop: space(3), paddingBottom: space(1) },
+  cardRow: { flexDirection: 'row', alignItems: 'center', gap: space(3) },
+  cardName: { fontSize: 17, fontWeight: '800', color: colors.ink, letterSpacing: -0.3, flexShrink: 1 },
+  cardPrice: { fontSize: 15, fontWeight: '700', color: colors.ink },
+  was: { color: colors.faint, fontWeight: '400', textDecorationLine: 'line-through' },
+  cardFoot: { flexDirection: 'row', alignItems: 'center', gap: space(3), marginTop: space(3), paddingTop: space(3), borderTopWidth: 1, borderStyle: 'dashed', borderTopColor: colors.line },
   float: { position: 'absolute', left: space(4), right: space(4), bottom: space(3), minHeight: 60, borderRadius: radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space(4), gap: space(3), ...shadow },
   floatSmall: { color: 'rgba(255,255,255,0.88)', fontSize: 12.5, fontWeight: '600' },
   floatBig: { color: '#fff', fontSize: 16, fontWeight: '800' },

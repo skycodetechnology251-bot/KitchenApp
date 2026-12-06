@@ -21,6 +21,8 @@ import LoginScreen from './src/screens/LoginScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import PlaceScreen from './src/screens/PlaceScreen';
 import WalletScreen from './src/screens/WalletScreen';
+import PlansScreen from './src/screens/PlansScreen';
+import NewPlanScreen from './src/screens/NewPlanScreen';
 import AddressesScreen from './src/screens/AddressesScreen';
 import AddressFormScreen from './src/screens/AddressFormScreen';
 import AddPhoneScreen from './src/screens/AddPhoneScreen';
@@ -109,6 +111,8 @@ function Root() {
       <Stack.Screen name="Basket" component={BasketScreen} options={{ title: 'Your cart' }} />
       <Stack.Screen name="Order" component={OrderScreen} options={{ headerShown: false }} />
       <Stack.Screen name="Wallet" component={WalletScreen} options={{ title: 'Wallet' }} />
+      <Stack.Screen name="Plans" component={PlansScreen} options={{ title: 'Meal plans' }} />
+      <Stack.Screen name="NewPlan" component={NewPlanScreen} options={{ title: 'Start a meal plan' }} />
       <Stack.Screen name="Addresses" component={AddressesScreen} options={{ title: 'Saved addresses' }} />
       <Stack.Screen name="AddressForm" component={AddressFormScreen} options={{ title: 'Address' }} />
       <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Your details' }} />

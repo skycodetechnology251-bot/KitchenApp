@@ -5,6 +5,7 @@ import { dayLabel, money } from '../format';
 import { useAuth, useBasket, usePlace } from '../state';
 import { colors, mealColor, radius, shadow, space, type } from '../theme';
 import { BottomBar, Button, Divider, Empty, ErrorNote, FoodMark, Row, Screen, Stepper } from '../ui';
+import { payOnline } from '../payments';
 
 /** Cart: items, cooking note, wallet, bill details, address, and a big Place order button. */
 export default function BasketScreen({ navigation }) {
@@ -15,6 +16,7 @@ export default function BasketScreen({ navigation }) {
   const [addressId, setAddressId] = useState(place?.addressId || null);
   const [picking, setPicking] = useState(false);
   const [useWallet, setUseWallet] = useState(true);
+  const [pay, setPay] = useState('cod');
   const [note, setNote] = useState('');
   const [quote, setQuote] = useState(null);
   const [error, setError] = useState(null);
@@ -60,19 +62,36 @@ export default function BasketScreen({ navigation }) {
   if (!count) {
     return (
       <Screen edges={[]}>
-        <Empty title="Your cart is empty" body="Pick a meal and add a few dishes." action={<Button title="Browse the menu" onPress={() => navigation.navigate('Tabs', { screen: 'Menu' })} />} />
+        <Empty title="Your cart is feeling a little light" body="Good food is always cooking! Add a dish or two and it lands here." action={<Button title="See what’s cooking" onPress={() => navigation.navigate('Tabs', { screen: 'Menu' })} />} />
       </Screen>
     );
   }
+
+  const pays = quote?.payments || { online: false, cod: true };
+  const method = pay === 'online' && pays.online ? 'online' : (pays.cod ? 'cod' : 'online');
 
   const placeOrder = async () => {
     setError(null);
     setPlacing(true);
     try {
-      const order = await api.checkout({ ...payload(), note: note || undefined });
+      const r = await api.checkoutRaw({ ...payload(), note: note || undefined, pay: quote?.amount_due > 0 ? method : 'cod' });
+      if (r.payment_url) {
+        const result = await payOnline(r.payment_url, r.payment);
+        if (result.status === 'paid' && result.orderId) {
+          clear();
+          refresh().catch(() => {});
+          navigation.replace('Order', { id: result.orderId, justPlaced: true });
+        } else if (result.status === 'wallet') {
+          refresh().catch(() => {});
+          setError(result.message);
+        } else {
+          setError(result.status === 'pending' ? 'We’re still confirming your payment. Check Orders in a minute.' : 'Payment not finished — no money was taken. Try again, or choose pay on delivery.');
+        }
+        return;
+      }
       clear();
       refresh().catch(() => {});
-      navigation.replace('Order', { id: order.id, justPlaced: true });
+      navigation.replace('Order', { id: r.data.id, justPlaced: true });
     } catch (e) {
       setError(e.message);
     } finally {
@@ -141,7 +160,7 @@ export default function BasketScreen({ navigation }) {
             <View style={[styles.section, styles.walletRow]}>
               <View style={styles.walletIcon}><Text style={{ color: colors.ok, fontWeight: '900' }}>₹</Text></View>
               <View style={{ flex: 1 }}>
-                <Text style={styles.itemName}>Pay from Daily Table wallet</Text>
+                <Text style={styles.itemName}>Use wallet balance</Text>
                 <Text style={type.small}>Balance {money(quote?.wallet_balance ?? 0)}{quote?.wallet_used ? ` · using ${money(quote.wallet_used)}` : ''}</Text>
               </View>
               <Switch value={useWallet} onValueChange={setUseWallet} trackColor={{ true: colors.ok }} accessibilityLabel="Pay from wallet" />
@@ -158,8 +177,26 @@ export default function BasketScreen({ navigation }) {
                 <Text style={styles.toPayLabel}>To pay</Text>
                 <Text style={styles.toPay}>{money(toPay)}</Text>
               </Row>
-              {quote?.amount_due ? <Text style={[type.small, { marginTop: space(1) }]}>Pay the rider by cash or UPI at your door.</Text> : null}
             </View>
+
+            {/* How to pay what's left */}
+            {quote?.amount_due ? (
+              <View style={[styles.section, { gap: space(2) }]}>
+                <Text style={styles.sectionTitle}>How would you like to pay?</Text>
+                {pays.online ? (
+                  <Pressable onPress={() => setPay('online')} accessibilityRole="radio" accessibilityState={{ checked: method === 'online' }} style={[styles.payOpt, method === 'online' && styles.payOn]}>
+                    <View style={[styles.radio, method === 'online' && styles.radioOn]} />
+                    <View style={{ flex: 1 }}><Text style={styles.itemName}>Pay online</Text><Text style={type.small}>UPI, cards or netbanking — secure checkout by Razorpay</Text></View>
+                  </Pressable>
+                ) : null}
+                {pays.cod ? (
+                  <Pressable onPress={() => setPay('cod')} accessibilityRole="radio" accessibilityState={{ checked: method === 'cod' }} style={[styles.payOpt, method === 'cod' && styles.payOn]}>
+                    <View style={[styles.radio, method === 'cod' && styles.radioOn]} />
+                    <View style={{ flex: 1 }}><Text style={styles.itemName}>Pay on delivery</Text><Text style={type.small}>Cash or UPI to the rider at your door</Text></View>
+                  </Pressable>
+                ) : null}
+              </View>
+            ) : quote ? <Text style={[type.small, { color: colors.ok, fontWeight: '700', paddingHorizontal: space(1) }]}>All paid from your wallet — nothing to pay at the door.</Text> : null}
 
             {/* Address */}
             <View style={styles.section}>
@@ -194,7 +231,7 @@ export default function BasketScreen({ navigation }) {
               <Text style={styles.placeBig}>{money(quote?.total ?? subtotal)}</Text>
               <Text style={styles.placeSmall}>TOTAL</Text>
             </View>
-            <Text style={styles.placeBig}>{placing ? 'Placing…' : 'Place Order ›'}</Text>
+            <Text style={styles.placeBig}>{placing ? (method === 'online' ? 'Opening payment…' : 'Placing…') : quote?.amount_due > 0 && method === 'online' ? `Pay ${money(quote.amount_due)} ›` : 'Place Order ›'}</Text>
           </Pressable>
           {!addressId ? <Text style={[type.small, { textAlign: 'center', marginTop: space(2) }]}>Add an address the kitchen delivers to.</Text> : null}
         </BottomBar>
@@ -231,6 +268,8 @@ const styles = StyleSheet.create({
   addr: { flexDirection: 'row', gap: space(3), alignItems: 'center', paddingVertical: space(3), borderTopWidth: 1, borderTopColor: colors.line, marginTop: space(2) },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: colors.faint },
   radioOn: { borderColor: colors.chilli, borderWidth: 6 },
+  payOpt: { flexDirection: 'row', alignItems: 'center', gap: space(3), padding: space(3), borderRadius: radius.md, borderWidth: 1, borderColor: colors.line },
+  payOn: { borderColor: colors.chilli, borderWidth: 2, backgroundColor: colors.chilliTint },
   place: { minHeight: 56, borderRadius: radius.md, backgroundColor: colors.chilli, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space(4) },
   placeBig: { color: '#fff', fontSize: 17, fontWeight: '800' },
   placeSmall: { color: 'rgba(255,255,255,0.8)', fontSize: 10.5, fontWeight: '700', letterSpacing: 1 },

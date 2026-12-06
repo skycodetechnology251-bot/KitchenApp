@@ -25,7 +25,7 @@ export default function AccountScreen({ navigation }) {
   if (isGuest) {
     return (
       <SafeAreaView style={{ flex: 1, backgroundColor: colors.paper }} edges={['top']}>
-        <Empty title="Hello there" body="Log in with your mobile number to save addresses, use your wallet and order."
+        <Empty title="Hello, hungry!" body="Log in with your mobile number to save addresses, use your wallet and order."
           action={<Button title="Log in" onPress={() => navigation.navigate('Login')} />} />
         {serverLine}
       </SafeAreaView>
@@ -49,6 +49,7 @@ export default function AccountScreen({ navigation }) {
       </Card>
 
       <View style={styles.list}>
+        <Item label="Meal plans" sub="We order for you on the days you pick" onPress={() => navigation.navigate('Plans')} />
         <Item label="Your details" sub={customer?.needs_phone ? 'Add your mobile number' : 'Name, mobile, diet and allergies'} onPress={() => navigation.navigate('Profile')} />
         <Item label="Food & health" sub="Food type, allergies, spice, health needs" onPress={() => navigation.navigate('Health', { edit: true })} />
         <Item label="Saved addresses" sub="Home, office and more" onPress={() => navigation.navigate('Addresses')} />

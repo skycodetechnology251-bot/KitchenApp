@@ -34,7 +34,7 @@ export default function AddressesScreen({ navigation }) {
   return (
     <Screen edges={['bottom']}>
       <ErrorNote message={error} onRetry={load} />
-      {list && list.length === 0 ? <Empty title="No addresses yet" body="Save home and office so ordering takes seconds." /> : null}
+      {list && list.length === 0 ? <Empty title="Where do you eat?" body="Save home and office — ordering takes seconds after that." /> : null}
       <View style={{ gap: space(3) }}>
         {(list || []).map((a) => (
           <Card key={a.id} style={{ gap: space(2) }}>

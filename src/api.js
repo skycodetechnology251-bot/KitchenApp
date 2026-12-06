@@ -85,5 +85,17 @@ export const api = {
   order: (id) => request('GET', `/orders/${id}`).then((r) => r.data),
   cancelOrder: (id) => request('POST', `/orders/${id}/cancel`).then((r) => r.data),
 
+  rateOrder: (id, ratings) => request('POST', `/orders/${id}/ratings`, { ratings }),
+  payment: (uuid) => request('GET', `/payments/${uuid}`),
+  checkoutRaw: (body) => request('POST', '/checkout', body), // { data: order } or { payment_url, payment }
+
   wallet: () => request('GET', '/wallet'),
+  topup: (amount) => request('POST', '/wallet/topup', { amount }),
+
+  // Meal plans
+  plans: () => request('GET', '/subscriptions').then((r) => r.data),
+  planOptions: () => request('GET', '/subscriptions/options'),
+  createPlan: (body) => request('POST', '/subscriptions', body).then((r) => r.data),
+  updatePlan: (id, body) => request('PUT', `/subscriptions/${id}`, body).then((r) => r.data),
+  skipPlanDay: (id, date, skip = true) => request('POST', `/subscriptions/${id}/skip`, { date, skip }).then((r) => r.data),
 };

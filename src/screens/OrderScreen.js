@@ -8,12 +8,12 @@ import { colors, radius, shadow, space, type } from '../theme';
 import { Button, Divider, ErrorNote, Loading, Pill, Row } from '../ui';
 
 const HEADLINES = {
-  placed: ['Order received', 'The kitchen will confirm it shortly'],
-  confirmed: ['Order confirmed', 'It goes on the stove soon'],
-  preparing: ['Your food is being prepared', 'Fresh, for your slot'],
-  out_for_delivery: ['On the way', 'Keep your delivery code ready'],
-  delivered: ['Delivered', 'Enjoy your meal'],
-  cancelled: ['Order cancelled', 'Any wallet money has been returned'],
+  placed: ['The kitchen has your order', 'Chopping boards are out — we’ll confirm it shortly'],
+  confirmed: ['Confirmed — you’re on the chef’s list', 'Cooked fresh for your slot'],
+  preparing: ['Sizzling away in the kitchen', 'Smells good from here. Packing comes next'],
+  out_for_delivery: ['On its way to you!', 'Keep your delivery code handy for the rider'],
+  delivered: ['Delivered. Enjoy every bite!', 'Tell us how it tasted — it helps other hungry people choose'],
+  cancelled: ['This order was cancelled', 'Any money paid is back in your wallet'],
 };
 
 /** Live order status: big coloured header, progress, delivery code, then the details. */
@@ -23,6 +23,12 @@ export default function OrderScreen({ route, navigation }) {
   const [order, setOrder] = useState(null);
   const [error, setError] = useState(null);
   const [cancelling, setCancelling] = useState(false);
+  const [stars, setStars] = useState({});
+  useEffect(() => { if (order?.my_ratings) setStars(order.my_ratings); }, [order?.id, order?.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  const rate = async (dishId, n) => {
+    setStars((s) => ({ ...s, [dishId]: n }));
+    try { await api.rateOrder(id, [{ dish_id: dishId, stars: n }]); } catch (e) { setError(e.message); }
+  };
 
   const load = useCallback(async () => {
     try { setError(null); setOrder(await api.order(id)); } catch (e) { setError(e.message); }
@@ -36,7 +42,7 @@ export default function OrderScreen({ route, navigation }) {
   }, [load]);
 
   const cancel = () => {
-    Alert.alert('Cancel this order?', order.wallet_used ? `${money(order.wallet_used)} goes back to your wallet.` : 'The kitchen will not cook it.', [
+    Alert.alert('Cancel this order?', order.wallet_used + order.online_paid ? `${money(order.wallet_used + order.online_paid)} goes back to your wallet.` : 'The kitchen will not cook it.', [
       { text: 'Keep order', style: 'cancel' },
       {
         text: 'Cancel order', style: 'destructive', onPress: async () => {
@@ -59,7 +65,7 @@ export default function OrderScreen({ route, navigation }) {
   const done = order.status === 'delivered';
   const stepIndex = order.steps.findIndex((s) => s.key === order.status);
   const [headline, sub] = HEADLINES[order.status] || [order.status_label, ''];
-  const headerBg = cancelled ? colors.bad : colors.okDark;
+  const headerBg = cancelled ? colors.muted : colors.emerald;
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
@@ -116,14 +122,27 @@ export default function OrderScreen({ route, navigation }) {
             <Text style={type.small}>{order.meal.name} · {dayLabel(order.delivery_date)}</Text>
             <Divider dashed />
             {order.items.map((i, k) => (
-              <Row key={k} style={{ justifyContent: 'space-between', marginBottom: space(2) }}>
-                <Text style={[type.body, { flex: 1 }]}>{i.quantity} × {i.name}</Text>
-                <Text style={type.body}>{money(i.line_total)}</Text>
-              </Row>
+              <View key={k} style={{ marginBottom: space(2) }}>
+                <Row style={{ justifyContent: 'space-between' }}>
+                  <Text style={[type.body, { flex: 1 }]}>{i.quantity} × {i.name}</Text>
+                  <Text style={type.body}>{money(i.line_total)}</Text>
+                </Row>
+                {order.can_rate ? (
+                  <Row style={{ gap: 2, marginTop: 4 }} accessibilityLabel={`Rate ${i.name}`}>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <Pressable key={n} onPress={() => rate(i.dish_id, n)} hitSlop={6} accessibilityRole="radio" accessibilityState={{ checked: stars[i.dish_id] === n }} accessibilityLabel={`${n} star${n > 1 ? 's' : ''}`}>
+                        <Text style={{ fontSize: 24, color: n <= (stars[i.dish_id] || 0) ? colors.emerald : colors.line }}>★</Text>
+                      </Pressable>
+                    ))}
+                    {!stars[i.dish_id] ? <Text style={[type.small, { marginLeft: 6 }]}>How was it?</Text> : <Text style={[type.small, { marginLeft: 6, color: colors.emerald }]}>Thanks!</Text>}
+                  </Row>
+                ) : null}
+              </View>
             ))}
             <Divider dashed />
             <Row style={{ justifyContent: 'space-between' }}><Text style={styles.cardTitle}>Total</Text><Text style={styles.cardTitle}>{money(order.total)}</Text></Row>
             {order.wallet_used ? <Row style={{ justifyContent: 'space-between', marginTop: space(1) }}><Text style={type.small}>Paid from wallet</Text><Text style={type.small}>{money(order.wallet_used)}</Text></Row> : null}
+            {order.online_paid ? <Row style={{ justifyContent: 'space-between', marginTop: space(1) }}><Text style={type.small}>Paid online</Text><Text style={type.small}>{money(order.online_paid)}</Text></Row> : null}
             {order.amount_due && order.payment_status === 'pending' ? (
               <Row style={{ justifyContent: 'space-between', marginTop: space(1) }}><Text style={type.small}>Pay at the door</Text><Text style={[type.small, { color: colors.ink, fontWeight: '800' }]}>{money(order.amount_due)}</Text></Row>
             ) : null}

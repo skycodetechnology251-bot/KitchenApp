@@ -1,27 +1,32 @@
 import { Platform } from 'react-native';
 
-// Food-delivery style: white surfaces on a light grey page, bold sans type, one red action colour,
-// green for veg / ratings / success, and a colour per meal for small markers.
+// Zomato-style: crisp white cards on a soft #F8F8F8 canvas, charcoal headings, slate metadata.
+// Red only for actions, selection and urgency; emerald for trust (ratings, pure veg, success);
+// a blue→gold accent for offers so they never compete with the red Add button.
 export const colors = {
-  paper: '#F4F4F6',      // page background between white sections
+  paper: '#F8F8F8',      // page canvas between white cards
   surface: '#FFFFFF',
-  sunk: '#F2F2F5',       // inputs, chips, placeholders
+  sunk: '#F2F2F2',       // inputs, chips, placeholders
   ink: '#1C1C1C',
   muted: '#696969',
   faint: '#9C9C9C',
-  line: '#E8E8EC',
+  line: '#E8E8E8',
 
-  chilli: '#E03C31',     // main action red (ADD, Place order, active tab)
-  chilliInk: '#C2271D',
-  chilliTint: '#FDECEB',
+  chilli: '#E23744',     // Zomato red: ADD, Place order, active tab, urgency
+  chilliInk: '#C81E2D',
+  chilliTint: '#FDEEEF',
+
+  emerald: '#267E3E',    // rating pills, pure veg, confirmations
+  offerBlue: '#2B5BD7',  // offer ribbons (with gold)
+  offerGold: '#E8B31A',
 
   go: '#1F8A4C',        // Create account / Save (green confirm buttons)
   goDark: '#18703D',
   goTint: '#E6F4EC',
 
-  ok: '#1BA672',
-  okTint: '#E7F6EF',
-  okDark: '#147C55',
+  ok: '#267E3E',
+  okTint: '#E6F2E9',
+  okDark: '#1E6532',
   warn: '#A15C00',
   warnTint: '#FFF4E0',
   bad: '#C62828',
@@ -33,7 +38,7 @@ export const colors = {
 
 export const mealColors = {
   breakfast: '#F2A93B',
-  lunch: '#E03C31',
+  lunch: '#E23744',
   'break-time': '#5E9C3A',
   dinner: '#3E4A9E',
 };

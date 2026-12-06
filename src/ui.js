@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { money } from './format';
 import { colors, mealColor, radius, shadow, space, type } from './theme';
 
 export function Screen({ children, scroll = true, edges = ['top'], contentStyle, refreshControl, bg = colors.paper }) {
@@ -225,6 +226,29 @@ export function AddButton({ value, onChange, max = 20, label, disabled }) {
   );
 }
 
+/** Green rating pill (4.3 ★), or "New" until a dish has a few ratings. */
+export function RatingPill({ dish, large }) {
+  if (dish?.rating == null) {
+    return <View style={styles.newPill}><Text style={styles.newText}>New</Text></View>;
+  }
+  return (
+    <View style={[styles.ratePill, large && { paddingHorizontal: 8, paddingVertical: 4 }]} accessibilityLabel={`Rated ${dish.rating} from ${dish.rating_count} ratings`}>
+      <Text style={[styles.rateText, large && { fontSize: 14 }]}>{dish.rating.toFixed(1)} ★</Text>
+    </View>
+  );
+}
+
+/** Blue→gold offer ribbon for dishes cheaper than usual today. */
+export function OfferRibbon({ amount, style }) {
+  if (!amount) return null;
+  return (
+    <View style={[styles.offer, style]}>
+      <View style={styles.offerGold} />
+      <Text style={styles.offerText}>{money(amount)} OFF today</Text>
+    </View>
+  );
+}
+
 /** Small outlined stepper used inside the cart list. */
 export function Stepper({ value, onChange, max = 20, label }) {
   return (
@@ -241,7 +265,7 @@ export function Stepper({ value, onChange, max = 20, label }) {
   );
 }
 
-export function Loading({ label = 'Loading…' }) {
+export function Loading({ label = 'Peeking into the kitchen…' }) {
   return (
     <View style={styles.center}>
       <ActivityIndicator color={colors.chilli} size="large" />
@@ -285,6 +309,13 @@ export function BottomBar({ children }) {
 }
 
 const styles = StyleSheet.create({
+  ratePill: { backgroundColor: colors.emerald, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  rateText: { color: '#fff', fontWeight: '800', fontSize: 12 },
+  newPill: { backgroundColor: colors.paper, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, borderWidth: 1, borderColor: colors.line },
+  newText: { color: colors.muted, fontWeight: '700', fontSize: 11 },
+  offer: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.offerBlue, borderTopRightRadius: 6, borderBottomRightRadius: 6, overflow: 'hidden' },
+  offerGold: { position: 'absolute', right: 0, top: 0, bottom: 0, width: 28, backgroundColor: colors.offerGold, opacity: 0.85 },
+  offerText: { color: '#fff', fontWeight: '800', fontSize: 12.5, paddingHorizontal: 10, paddingVertical: 4 },
   screen: { flex: 1 },
   content: { padding: space(4), paddingBottom: space(10) },
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, padding: space(4), ...shadow },

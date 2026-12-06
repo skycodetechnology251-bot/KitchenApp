@@ -43,7 +43,7 @@ export default function OrdersScreen({ navigation }) {
         contentContainerStyle={{ padding: space(5), gap: space(3) }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={colors.chilli} />}
         ListHeaderComponent={<View style={{ marginBottom: space(2) }}><Text style={type.display}>Orders</Text><ErrorNote message={error} onRetry={load} /></View>}
-        ListEmptyComponent={orders ? <Empty title="No orders yet" body="Your first meal is a few taps away." action={<Button title="See the menu" onPress={() => navigation.navigate('Menu')} />} /> : null}
+        ListEmptyComponent={orders ? <Empty title="No orders yet — your tummy is waiting" body="Your first home-style meal is a few taps away." action={<Button title="See what’s cooking" onPress={() => navigation.navigate('Menu')} />} /> : null}
         renderItem={({ item: o }) => (
           <Card onPress={() => navigation.navigate('Order', { id: o.id })} accessibilityLabel={`Order ${o.number}, ${o.status_label}`} style={{ gap: space(2) }}>
             <Row style={{ justifyContent: 'space-between' }}>

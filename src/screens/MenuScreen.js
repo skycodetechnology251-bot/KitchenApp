@@ -6,7 +6,7 @@ import { api } from '../api';
 import { addDays, dayLabel, isoDate, money, shortDay, timeLeft } from '../format';
 import { useBasket, usePlace } from '../state';
 import { colors, mealColor, radius, shadow, space, type } from '../theme';
-import { AddButton, Button, Chip, DishImage, Empty, ErrorNote, FoodMark, Loading, Pill, Row } from '../ui';
+import { AddButton, Button, Chip, DishImage, Empty, ErrorNote, FoodMark, Loading, OfferRibbon, Pill, RatingPill, Row } from '../ui';
 
 const DAYS_AHEAD = 7;
 
@@ -185,7 +185,13 @@ function DishRow({ item, qty, onQty, onOpen, closed }) {
             : n.protein_g >= 20 ? <Pill tone="red">High protein</Pill> : null}
         </Row>
         <Text style={styles.dishName}>{d.name}</Text>
-        <Text style={styles.price}>{money(item.price)}</Text>
+        <Row style={{ gap: 8 }}>
+          <Text style={styles.price}>{money(item.price)}</Text>
+          {item.was_price ? <Text style={{ color: colors.faint, textDecorationLine: 'line-through' }}>{money(item.was_price)}</Text> : null}
+          <RatingPill dish={d} />
+          {d.rating != null ? <Text style={type.small}>{d.rating_count} ratings</Text> : null}
+        </Row>
+        {item.was_price ? <OfferRibbon amount={Math.round(item.was_price - item.price)} style={{ alignSelf: 'flex-start', borderRadius: 6 }} /> : null}
         {n.calories ? (
           <Row style={{ gap: 6 }}>
             <Pill tone="ok" solid>{n.calories} kcal</Pill>
