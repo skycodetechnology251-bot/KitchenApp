@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ImageBackground, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { space } from './theme';
+import { ImageBackground, Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { cx } from './ui';
 
 /**
  * The top of the login screen, set by head office in Admin → Banners → App login screen.
@@ -26,7 +26,7 @@ export default function LoginBanner({ banners, topInset, skipLabel, onSkip }) {
   }, [many, banners.length, width]);
 
   return (
-    <View style={styles.wrap}>
+    <View className="h-[380px] overflow-hidden rounded-b-[28px]">
       <ScrollView
         ref={scroller}
         horizontal
@@ -40,13 +40,13 @@ export default function LoginBanner({ banners, topInset, skipLabel, onSkip }) {
         ))}
       </ScrollView>
 
-      <Pressable onPress={onSkip} accessibilityRole="button" hitSlop={12} style={[styles.skip, { top: topInset + space(3) }]}>
-        <Text style={styles.skipText}>{skipLabel}</Text>
+      <Pressable onPress={onSkip} accessibilityRole="button" hitSlop={12} className="absolute right-5 rounded-full bg-black/30 px-3.5 py-1.5" style={{ top: topInset + 12 }}>
+        <Text className="text-sm font-bold text-white">{skipLabel}</Text>
       </Pressable>
 
       {many ? (
-        <View style={styles.dots} accessibilityLabel={`Banner ${index + 1} of ${banners.length}`}>
-          {banners.map((b, i) => <View key={b.id} style={[styles.dot, i === index && styles.dotOn]} />)}
+        <View className="absolute bottom-4 flex-row gap-1.5 self-center" accessibilityLabel={`Banner ${index + 1} of ${banners.length}`}>
+          {banners.map((b, i) => <View key={b.id} className={cx('h-1.5 rounded-full', i === index ? 'w-[18px] bg-white' : 'w-1.5 bg-white/50')} />)}
         </View>
       ) : null}
     </View>
@@ -57,32 +57,18 @@ function Slide({ banner, width, topInset }) {
   const source = banner.image_url ? { uri: banner.image_url } : banner.image_source;
   const hasText = !!(banner.title || banner.subtitle);
   const body = (
-    <View style={[styles.slideIn, { paddingTop: topInset + 64 }]}>
-      {source && hasText ? <View style={styles.shade} /> : null}
-      <Text style={styles.brand}>daily table</Text>
-      {banner.title ? <Text style={[styles.title, { color: banner.text_color }]}>{banner.title}</Text> : null}
-      {banner.subtitle ? <Text style={[styles.subtitle, { color: banner.text_color }]}>{banner.subtitle}</Text> : null}
+    <View className="flex-1 justify-end px-5 pb-10" style={{ paddingTop: topInset + 64 }}>
+      {source && hasText ? <View className="absolute bottom-0 left-0 right-0 h-[65%] bg-black/40" /> : null}
+      <Text className="absolute left-5 top-0 text-lg font-black italic tracking-tight text-white/90">daily table</Text>
+      {banner.title ? <Text className="text-[30px] font-black leading-[35px] tracking-tight" style={{ color: banner.text_color }}>{banner.title}</Text> : null}
+      {banner.subtitle ? <Text className="mt-2 text-body font-semibold opacity-95" style={{ color: banner.text_color }}>{banner.subtitle}</Text> : null}
     </View>
   );
   return (
     <View style={{ width, backgroundColor: banner.bg_color }} accessibilityLabel={[banner.title, banner.subtitle].filter(Boolean).join('. ')}>
       {source ? (
-        <ImageBackground source={source} style={{ flex: 1 }} resizeMode="cover">{body}</ImageBackground>
+        <ImageBackground source={source} className="flex-1" resizeMode="cover">{body}</ImageBackground>
       ) : body}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  wrap: { height: 380, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, overflow: 'hidden' },
-  slideIn: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: space(5), paddingBottom: space(10) },
-  shade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '65%', backgroundColor: 'rgba(0,0,0,0.42)' },
-  brand: { color: 'rgba(255,255,255,0.9)', fontSize: 18, fontWeight: '900', letterSpacing: -0.5, fontStyle: 'italic', position: 'absolute', top: 0, left: space(5) },
-  title: { fontSize: 30, lineHeight: 35, fontWeight: '900', letterSpacing: -0.5 },
-  subtitle: { fontSize: 15, lineHeight: 21, fontWeight: '600', marginTop: space(2), opacity: 0.95 },
-  skip: { position: 'absolute', right: space(5), paddingHorizontal: 14, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(0,0,0,0.28)' },
-  skipText: { color: '#fff', fontWeight: '700', fontSize: 14 },
-  dots: { position: 'absolute', bottom: space(4), alignSelf: 'center', flexDirection: 'row', gap: 6 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.5)' },
-  dotOn: { width: 18, backgroundColor: '#fff' },
-});

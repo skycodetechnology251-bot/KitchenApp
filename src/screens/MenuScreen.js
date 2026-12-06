@@ -1,13 +1,13 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../api';
 import { addDays, dayLabel, isoDate, money, shortDay, timeLeft } from '../format';
 import { useBasket, usePlace } from '../state';
-import { colors, mealColor, radius, shadow, space, type } from '../theme';
-import { FadeIn, Bump } from '../motion';
-import { AddButton, Button, Chip, DishImage, Empty, ErrorNote, FoodMark, Loading, OfferRibbon, Pill, RatingPill, Row } from '../ui';
+import { colors, shadow } from '../theme';
+import { Bump, FadeIn, Pressy, SlideUp } from '../motion';
+import { cx, AddButton, Button, Chip, DishImage, Empty, ErrorNote, FoodMark, Loading, OfferRibbon, Pill, RatingPill, Row } from '../ui';
 
 const DAYS_AHEAD = 7;
 
@@ -56,7 +56,7 @@ export default function MenuScreen({ navigation, route }) {
 
   if (!place?.branch) {
     return (
-      <SafeAreaView style={styles.screen} edges={['top']}>
+      <SafeAreaView className="flex-1 bg-white" edges={['top']}>
         <Empty title="Where are you?" body="Set a delivery location to see the menu from your nearest kitchen."
           action={<Button title="Set location" onPress={() => navigation.navigate('Place')} />} />
       </SafeAreaView>
@@ -74,83 +74,84 @@ export default function MenuScreen({ navigation, route }) {
   const header = (
     <View>
       {/* Kitchen info card */}
-      <View style={styles.info}>
-        <Text style={styles.kitchen}>{place.branch.name}</Text>
-        <Text style={type.small}>Home-style South Indian · Cooked fresh for each meal</Text>
-        <View style={styles.infoRow}>
-          <View style={styles.infoCell}>
-            <Text style={styles.infoBig}>{current ? current.meal.slot_label : '—'}</Text>
-            <Text style={styles.infoSmall}>Delivery slot</Text>
+      <View className="m-4 items-center rounded-xl bg-white p-4" style={shadow}>
+        <Text className="mb-0.5 text-[22px] font-extrabold text-ink">{place.branch.name}</Text>
+        <Text className="text-small text-slate">Home-style South Indian · Cooked fresh for each meal</Text>
+        <View className="mt-4 flex-row items-center self-stretch border-t border-dashed border-line pt-3">
+          <View className="flex-1 items-center">
+            <Text className="text-[14.5px] font-extrabold text-ink">{current ? current.meal.slot_label : '—'}</Text>
+            <Text className="mt-0.5 text-xs text-slate">🛵 Delivery slot</Text>
           </View>
-          <View style={styles.infoDivider} />
-          <View style={styles.infoCell}>
-            <Text style={[styles.infoBig, closed && { color: colors.bad }]}>{current ? (closed ? 'Closed' : current.meal.cutoff_label) : '—'}</Text>
-            <Text style={styles.infoSmall}>{closed ? 'for this day' : `Order by${left ? ` · ${left} left` : ''}`}</Text>
+          <View className="h-8 w-px bg-line" />
+          <View className="flex-1 items-center">
+            <Text className={cx('text-[14.5px] font-extrabold', closed ? 'text-bad' : 'text-ink')}>{current ? (closed ? 'Closed' : current.meal.cutoff_label) : '—'}</Text>
+            <Text className={cx('mt-0.5 text-xs', !closed && left ? 'font-bold text-zred' : 'text-slate')}>{closed ? 'for this day' : `Order by${left ? ` · ${left} left` : ''}`}</Text>
           </View>
         </View>
       </View>
 
       {/* Day strip */}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.days}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 px-4">
         {days.map((d) => {
           const { dow, num } = shortDay(d);
           const on = d === date;
           return (
-            <Pressable key={d} onPress={() => setDate(d)} accessibilityRole="button" accessibilityState={{ selected: on }} style={[styles.day, on && styles.dayOn]}>
-              <Text style={[styles.dow, on && { color: colors.chilli }]}>{dow}</Text>
-              <Text style={[styles.dnum, on && { color: colors.chilli }]}>{num}</Text>
-            </Pressable>
+            <Pressy scaleTo={0.93} key={d} onPress={() => setDate(d)} accessibilityRole="button" accessibilityState={{ selected: on }}
+              className={cx('w-[54px] items-center rounded-md border py-[7px]', on ? 'border-zred bg-zred-tint' : 'border-line bg-white')}>
+              <Text className={cx('text-[11.5px] font-semibold', on ? 'text-zred' : 'text-slate')}>{dow}</Text>
+              <Text className={cx('text-lg font-extrabold', on ? 'text-zred' : 'text-ink')}>{num}</Text>
+            </Pressy>
           );
         })}
       </ScrollView>
 
       {/* Meal tabs with underline */}
-      <View style={styles.tabs}>
+      <View className="mt-3 flex-row border-b border-line">
         {meals.map(({ meal }) => {
           const on = current?.meal.id === meal.id;
           return (
-            <Pressable key={meal.id} onPress={() => setMealId(meal.id)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={styles.tab}>
-              <Text style={[styles.tabText, on && { color: colors.ink, fontWeight: '800' }]} numberOfLines={1}>{meal.name}</Text>
-              <View style={[styles.tabLine, on && { backgroundColor: mealColor(meal.slug) }]} />
+            <Pressable key={meal.id} onPress={() => setMealId(meal.id)} accessibilityRole="tab" accessibilityState={{ selected: on }} className="flex-1 items-center pt-3">
+              <Text className={cx('pb-2 text-[14.5px]', on ? 'font-extrabold text-ink' : 'font-semibold text-slate')} numberOfLines={1}>{meal.name}</Text>
+              <Bump value={on} amount={on ? 1.15 : 1} className="mx-3 self-stretch"><View className={cx('h-[3px] rounded-t-[3px]', on ? 'bg-zred' : 'bg-transparent')} /></Bump>
             </Pressable>
           );
         })}
       </View>
 
       {/* Search + filters */}
-      <View style={styles.tools}>
-        <View style={styles.searchBox}>
-          <Text style={{ color: colors.chilli, fontSize: 16 }}>⌕</Text>
-          <TextInput ref={searchRef} value={query} onChangeText={setQuery} placeholder="Search in this menu" placeholderTextColor={colors.faint}
-            style={styles.searchInput} accessibilityLabel="Search in this menu" returnKeyType="search" />
-          {query ? <Pressable onPress={() => setQuery('')} hitSlop={10}><Text style={{ color: colors.faint }}>✕</Text></Pressable> : null}
+      <View className="p-4 pb-2">
+        <View className="min-h-[46px] flex-row items-center gap-2 rounded-md bg-sunk px-3">
+          <Text className="text-base text-zred">⌕</Text>
+          <TextInput ref={searchRef} value={query} onChangeText={setQuery} placeholder="Search in this menu" placeholderTextColor="#9C9C9C"
+            className="flex-1 text-[15px] text-ink" accessibilityLabel="Search in this menu" returnKeyType="search" />
+          {query ? <Pressable onPress={() => setQuery('')} hitSlop={10}><Text className="text-faint">✕</Text></Pressable> : null}
         </View>
-        <Row style={{ gap: space(2), marginTop: space(3) }}>
+        <Row className="mt-3 gap-2">
           <Chip label="Veg" on={veg} onPress={() => { setVeg(!veg); setNonVeg(false); }} left={<FoodMark type="veg" size={12} />} />
           <Chip label="Non-veg" on={nonVeg} onPress={() => { setNonVeg(!nonVeg); setVeg(false); }} left={<FoodMark type="non_veg" size={12} />} />
         </Row>
       </View>
 
       {current ? (
-        <Text style={styles.listTitle}>{current.meal.name} · {dayLabel(date)} ({items.length})</Text>
+        <Text className="px-4 pb-1 pt-3 text-lg font-extrabold text-ink">{current.meal.name} · {dayLabel(date)} ({items.length})</Text>
       ) : null}
-      <View style={{ paddingHorizontal: space(4) }}><ErrorNote message={error} onRetry={load} /></View>
+      <View className="px-4"><ErrorNote message={error} onRetry={load} /></View>
     </View>
   );
 
   return (
-    <SafeAreaView style={styles.screen} edges={['top']}>
+    <SafeAreaView className="flex-1 bg-white" edges={['top']}>
       {loading && !data ? <Loading /> : (
         <FlatList
           data={items}
           keyExtractor={(i) => String(i.menu_item_id)}
           ListHeaderComponent={header}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={{ paddingBottom: count ? 110 : space(10) }}
+          contentContainerClassName={count ? 'pb-[110px]' : 'pb-10'}
           refreshControl={<RefreshControl refreshing={loading} onRefresh={load} tintColor={colors.chilli} />}
-          ItemSeparatorComponent={() => <View style={styles.sep} />}
-          ListEmptyComponent={<Text style={[type.small, { textAlign: 'center', padding: space(8) }]}>
-            {q || veg || nonVeg ? 'No dishes match your search or filter.' : 'The kitchen has not put this meal on the menu for this day yet.'}
+          ItemSeparatorComponent={() => <View className="mx-4 border-t border-dashed border-line" />}
+          ListEmptyComponent={<Text className="p-8 text-center text-small text-slate">
+            {q || veg || nonVeg ? 'Nothing matches — try a shorter word or clear a filter.' : 'The chefs haven’t planned this meal for this day yet. Peek at another day?'}
           </Text>}
           renderItem={({ item, index }) => (
             <FadeIn index={index}><DishRow item={item} closed={closed} qty={qtyOf(ctx, item.menu_item_id)}
@@ -161,14 +162,17 @@ export default function MenuScreen({ navigation, route }) {
       )}
 
       {count > 0 ? (
-        <Pressable onPress={() => navigation.navigate('Basket')} accessibilityRole="button" style={styles.cartBar}
-          accessibilityLabel={`View cart, ${count} items, ${money(subtotal)}`}>
-          <View>
-            <Text style={styles.cartSmall}>{count} {count === 1 ? 'item' : 'items'} added · {basket.mealName}</Text>
-            <Text style={styles.cartBig}>{money(subtotal)}</Text>
-          </View>
-          <Text style={styles.cartBig}>View cart ›</Text>
-        </Pressable>
+        <SlideUp className="absolute bottom-3 left-4 right-4">
+          <Pressy onPress={() => navigation.navigate('Basket')} accessibilityRole="button" style={shadow}
+            className="min-h-[60px] flex-row items-center justify-between rounded-md bg-zred px-4"
+            accessibilityLabel={`View cart, ${count} items, ${money(subtotal)}`}>
+            <View>
+              <Text className="text-[12.5px] font-semibold text-white/90">{count} {count === 1 ? 'item' : 'items'} added · {basket.mealName}</Text>
+              <Bump value={subtotal} amount={1.08} className="self-start"><Text className="text-base font-extrabold text-white">{money(subtotal)}</Text></Bump>
+            </View>
+            <Text className="text-base font-extrabold text-white">View cart ›</Text>
+          </Pressy>
+        </SlideUp>
       ) : null}
     </SafeAreaView>
   );
@@ -178,72 +182,36 @@ function DishRow({ item, qty, onQty, onOpen, closed }) {
   const d = item.dish;
   const n = d.nutrition;
   return (
-    <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${d.name}, ${money(item.price)}`} style={[styles.dish, item.sold_out && { opacity: 0.55 }]}>
-      <View style={{ flex: 1, gap: 5, paddingRight: space(2) }}>
-        <Row style={{ gap: 6 }}>
+    <Pressy scaleTo={0.98} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${d.name}, ${money(item.price)}`}
+      className={cx('flex-row bg-white px-4 pb-7 pt-5', item.sold_out && 'opacity-50')}>
+      <View className="flex-1 gap-[5px] pr-2">
+        <Row className="gap-1.5">
           <FoodMark type={d.food_type} />
           {item.sold_out ? <Pill tone="bad">Sold out</Pill> : item.portions_left <= 5 ? <Pill tone="warn">Only {item.portions_left} left</Pill>
             : n.protein_g >= 20 ? <Pill tone="red">High protein</Pill> : null}
         </Row>
-        <Text style={styles.dishName}>{d.name}</Text>
-        <Row style={{ gap: 8 }}>
-          <Text style={styles.price}>{money(item.price)}</Text>
-          {item.was_price ? <Text style={{ color: colors.faint, textDecorationLine: 'line-through' }}>{money(item.was_price)}</Text> : null}
+        <Text className="text-[17px] font-extrabold text-ink">{d.name}</Text>
+        <Row className="gap-2">
+          <Text className="text-[15px] font-bold text-ink">{money(item.price)}</Text>
+          {item.was_price ? <Text className="text-faint line-through">{money(item.was_price)}</Text> : null}
           <RatingPill dish={d} />
-          {d.rating != null ? <Text style={type.small}>{d.rating_count} ratings</Text> : null}
+          {d.rating != null ? <Text className="text-small text-slate">{d.rating_count} ratings</Text> : null}
         </Row>
-        {item.was_price ? <OfferRibbon amount={Math.round(item.was_price - item.price)} style={{ alignSelf: 'flex-start', borderRadius: 6 }} /> : null}
+        {item.was_price ? <OfferRibbon amount={Math.round(item.was_price - item.price)} className="self-start rounded-md" /> : null}
         {n.calories ? (
-          <Row style={{ gap: 6 }}>
+          <Row className="gap-1.5">
             <Pill tone="ok" solid>{n.calories} kcal</Pill>
-            {n.protein_g ? <Text style={type.small}>{n.protein_g}g protein</Text> : null}
+            {n.protein_g ? <Text className="text-small text-slate">{n.protein_g}g protein</Text> : null}
           </Row>
         ) : null}
-        {d.description ? <Text style={type.small} numberOfLines={2}>{d.description}</Text> : null}
+        {d.description ? <Text className="text-small text-slate" numberOfLines={2}>{d.description}</Text> : null}
       </View>
-      <View style={styles.imgCol}>
-        <DishImage uri={d.photo_url} name={d.name} style={styles.photo} />
+      <View className="w-[136px] items-center">
+        <DishImage uri={d.photo_url} name={d.name} className="h-32 w-[136px] rounded-lg" />
         {!item.sold_out ? (
-          <View style={styles.addWrap}><AddButton value={qty} onChange={onQty} max={item.portions_left} label={d.name} disabled={closed} /></View>
+          <View className="absolute -bottom-[18px]"><AddButton value={qty} onChange={onQty} max={item.portions_left} label={d.name} disabled={closed} /></View>
         ) : null}
       </View>
-    </Pressable>
+    </Pressy>
   );
 }
-
-const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.surface },
-  info: { margin: space(4), padding: space(4), borderRadius: radius.xl, backgroundColor: colors.surface, alignItems: 'center', ...shadow },
-  kitchen: { fontSize: 22, fontWeight: '800', color: colors.ink, marginBottom: 2 },
-  infoRow: { flexDirection: 'row', alignItems: 'center', marginTop: space(4), paddingTop: space(3), borderTopWidth: 1, borderTopColor: colors.line, alignSelf: 'stretch' },
-  infoCell: { flex: 1, alignItems: 'center' },
-  infoDivider: { width: 1, height: 32, backgroundColor: colors.line },
-  infoBig: { fontSize: 14.5, fontWeight: '800', color: colors.ink },
-  infoSmall: { fontSize: 12, color: colors.muted, marginTop: 2 },
-  days: { paddingHorizontal: space(4), gap: space(2) },
-  day: { width: 54, paddingVertical: 7, borderRadius: radius.md, borderWidth: 1, borderColor: colors.line, alignItems: 'center' },
-  dayOn: { borderColor: colors.chilli, backgroundColor: colors.chilliTint },
-  dow: { fontSize: 11.5, color: colors.muted, fontWeight: '600' },
-  dnum: { fontSize: 18, fontWeight: '800', color: colors.ink },
-  tabs: { flexDirection: 'row', marginTop: space(3), borderBottomWidth: 1, borderBottomColor: colors.line },
-  tab: { flex: 1, alignItems: 'center', paddingTop: space(3) },
-  tabText: { fontSize: 14.5, fontWeight: '600', color: colors.muted, paddingBottom: space(2) },
-  tabLine: { height: 3, alignSelf: 'stretch', marginHorizontal: space(3), borderTopLeftRadius: 3, borderTopRightRadius: 3, backgroundColor: 'transparent' },
-  tools: { padding: space(4), paddingBottom: space(2) },
-  searchBox: { flexDirection: 'row', alignItems: 'center', gap: space(2), minHeight: 46, paddingHorizontal: space(3), borderRadius: radius.md, backgroundColor: colors.sunk },
-  searchInput: { flex: 1, fontSize: 15, color: colors.ink },
-  listTitle: { fontSize: 18, fontWeight: '800', color: colors.ink, paddingHorizontal: space(4), paddingTop: space(3), paddingBottom: space(1) },
-  sep: { marginHorizontal: space(4), borderTopWidth: 1, borderColor: colors.line, borderStyle: 'dashed' },
-  dish: { flexDirection: 'row', paddingHorizontal: space(4), paddingTop: space(5), paddingBottom: space(7) },
-  dishName: { fontSize: 17, fontWeight: '800', color: colors.ink },
-  price: { fontSize: 15, fontWeight: '700', color: colors.ink },
-  imgCol: { width: 136, alignItems: 'center' },
-  photo: { width: 136, height: 128, borderRadius: radius.lg },
-  addWrap: { position: 'absolute', bottom: -18 },
-  cartBar: {
-    position: 'absolute', left: space(4), right: space(4), bottom: space(3), minHeight: 60, borderRadius: radius.md,
-    backgroundColor: colors.chilli, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space(4), ...shadow,
-  },
-  cartSmall: { color: 'rgba(255,255,255,0.88)', fontSize: 12.5, fontWeight: '600' },
-  cartBig: { color: '#fff', fontSize: 16, fontWeight: '800' },
-});

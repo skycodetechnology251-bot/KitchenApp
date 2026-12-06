@@ -5,7 +5,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../api';
 import { dayLabel, money } from '../format';
 import { useAuth } from '../state';
-import { colors, space, type } from '../theme';
+import { colors } from '../theme';
 import { Button, Card, Empty, ErrorNote, MealDot, Pill, Row, statusTone } from '../ui';
 import { FadeIn } from '../motion';
 
@@ -29,7 +29,7 @@ export default function OrdersScreen({ navigation }) {
 
   if (isGuest) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.paper }} edges={['top']}>
+      <SafeAreaView className="flex-1 bg-canvas" edges={['top']}>
         <Empty title="Your orders live here" body="Log in to place orders and follow them to your door."
           action={<Button title="Log in" onPress={() => navigation.navigate('Login', { reason: 'Log in to see your orders.' })} />} />
       </SafeAreaView>
@@ -37,25 +37,28 @@ export default function OrdersScreen({ navigation }) {
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.paper }} edges={['top']}>
+    <SafeAreaView className="flex-1 bg-canvas" edges={['top']}>
       <FlatList
         data={orders || []}
         keyExtractor={(o) => String(o.id)}
-        contentContainerStyle={{ padding: space(5), gap: space(3) }}
+        contentContainerClassName="gap-3 p-5"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={colors.chilli} />}
-        ListHeaderComponent={<View style={{ marginBottom: space(2) }}><Text style={type.display}>Orders</Text><ErrorNote message={error} onRetry={load} /></View>}
+        ListHeaderComponent={<View className="mb-2"><Text className="text-display text-ink">Your orders</Text><ErrorNote message={error} onRetry={load} /></View>}
         ListEmptyComponent={orders ? <Empty title="No orders yet — your tummy is waiting" body="Your first home-style meal is a few taps away." action={<Button title="See what’s cooking" onPress={() => navigation.navigate('Menu')} />} /> : null}
         renderItem={({ item: o, index }) => (
-          <FadeIn index={index}><Card onPress={() => navigation.navigate('Order', { id: o.id })} accessibilityLabel={`Order ${o.number}, ${o.status_label}`} style={{ gap: space(2) }}>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <Row><MealDot slug={o.meal.slug} /><Text style={type.h2}>{o.meal.name} · {dayLabel(o.delivery_date)}</Text></Row>
-            </Row>
-            <Text style={type.small} numberOfLines={1}>{o.items.map((i) => `${i.quantity}× ${i.name}`).join(', ')}</Text>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <Pill tone={statusTone(o.status)}>{o.status_label}</Pill>
-              <Text style={{ fontWeight: '800', color: colors.ink }}>{money(o.total)}</Text>
-            </Row>
-          </Card></FadeIn>
+          <FadeIn index={index}>
+            <Card onPress={() => navigation.navigate('Order', { id: o.id })} accessibilityLabel={`Order ${o.number}, ${o.status_label}`} className="gap-2">
+              <Row className="justify-between">
+                <Row className="flex-1"><MealDot slug={o.meal.slug} /><Text className="text-h2 text-ink" numberOfLines={1}>{o.meal.name} · {dayLabel(o.delivery_date)}</Text></Row>
+                <Pill tone={statusTone(o.status)}>{o.status_label}</Pill>
+              </Row>
+              <Text className="text-small text-slate" numberOfLines={1}>{o.items.map((i) => `${i.quantity}× ${i.name}`).join(', ')}</Text>
+              <Row className="justify-between border-t border-dashed border-line pt-2">
+                <Text className="text-small text-slate">{o.branch?.name || ''}{o.subscription_id ? ' · meal plan' : ''}</Text>
+                <Text className="font-extrabold text-ink">{money(o.total)}</Text>
+              </Row>
+            </Card>
+          </FadeIn>
         )}
       />
     </SafeAreaView>

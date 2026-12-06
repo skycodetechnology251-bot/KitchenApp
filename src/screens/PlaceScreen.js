@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import * as Location from 'expo-location';
 import { api } from '../api';
 import { useAuth, usePlace } from '../state';
-import { colors, space, type } from '../theme';
+import { FadeIn } from '../motion';
 import { Button, Card, Divider, ErrorNote, Pill, Row, Screen } from '../ui';
 
 /**
@@ -76,17 +76,17 @@ export default function PlaceScreen({ navigation }) {
   if (choices) {
     return (
       <Screen edges={[]}>
-        <Text style={[type.title, { marginBottom: space(2) }]}>Two kitchens deliver here</Text>
-        <Text style={[type.small, { marginBottom: space(5) }]}>Menus differ a little between kitchens. Pick one; you can change it any time.</Text>
-        <View style={{ gap: space(3) }}>
+        <Text className="mb-2 text-title text-ink">Two kitchens deliver here — lucky you!</Text>
+        <Text className="mb-5 text-small text-slate">Menus differ a little between kitchens. Pick one; you can change it any time.</Text>
+        <View className="gap-3">
           {choices.branches.map((b, i) => (
-            <Card key={b.id} onPress={() => { setPlace({ ...choices.base, branch: { id: b.id, name: b.name } }); navigation.goBack(); }}>
-              <Row style={{ justifyContent: 'space-between' }}>
-                <Text style={type.h2}>{b.name}</Text>
+            <FadeIn key={b.id} index={i}><Card onPress={() => { setPlace({ ...choices.base, branch: { id: b.id, name: b.name } }); navigation.goBack(); }}>
+              <Row className="justify-between">
+                <Text className="text-h2 text-ink">{b.name}</Text>
                 {i === 0 ? <Pill tone="ok">Nearest</Pill> : null}
               </Row>
-              <Text style={type.small}>{b.distance_km} km away · {b.address}</Text>
-            </Card>
+              <Text className="text-small text-slate">🛵 {b.distance_km} km away · {b.address}</Text>
+            </Card></FadeIn>
           ))}
         </View>
       </Screen>
@@ -97,40 +97,40 @@ export default function PlaceScreen({ navigation }) {
     <Screen edges={[]}>
       <ErrorNote message={error} />
       <Button title="Use my current location" onPress={useGps} loading={busy === 'gps'} />
-      <Text style={[type.small, { textAlign: 'center', marginTop: space(2) }]}>We use it once to find the kitchen that delivers to you.</Text>
+      <Text className="mt-2 text-center text-small text-slate">We use it once to find the kitchen that delivers to you.</Text>
 
       {!isGuest ? (
         <>
           <Divider />
-          <Row style={{ justifyContent: 'space-between', marginBottom: space(3) }}>
-            <Text style={type.label}>Saved addresses</Text>
-            <Pressable onPress={() => navigation.navigate('AddressForm')} hitSlop={10}><Text style={{ color: colors.chilliInk, fontWeight: '700' }}>+ Add</Text></Pressable>
+          <Row className="mb-3 justify-between">
+            <Text className="text-xs font-bold uppercase tracking-widest text-faint">Saved addresses</Text>
+            <Pressable onPress={() => navigation.navigate('AddressForm')} hitSlop={10}><Text className="font-bold text-zred">+ Add</Text></Pressable>
           </Row>
-          <View style={{ gap: space(3) }}>
-            {addresses.length === 0 ? <Text style={type.small}>No saved addresses yet.</Text> : null}
-            {addresses.map((a) => (
-              <Card key={a.id} onPress={() => useAddress(a)} accessibilityLabel={`Deliver to ${a.label}`}
-                style={place?.addressId === a.id ? { borderColor: colors.ink, borderWidth: 1.5 } : null}>
-                <Row style={{ justifyContent: 'space-between' }}>
-                  <Text style={type.h2}>{a.label}</Text>
+          <View className="gap-3">
+            {addresses.length === 0 ? <Text className="text-small text-slate">No saved addresses yet.</Text> : null}
+            {addresses.map((a, ai) => (
+              <FadeIn key={a.id} index={ai}><Card onPress={() => useAddress(a)} accessibilityLabel={`Deliver to ${a.label}`}
+                className={place?.addressId === a.id ? 'border-[1.5px] border-zred' : ''}>
+                <Row className="justify-between">
+                  <Text className="text-h2 text-ink">{a.label}</Text>
                   {a.branch ? <Pill tone="ok">{a.branch.name}</Pill> : <Pill tone="bad">Not served</Pill>}
                 </Row>
-                <Text style={type.small} numberOfLines={2}>{a.text}</Text>
-                {busy === `a${a.id}` ? <Text style={type.small}>Checking…</Text> : null}
-              </Card>
+                <Text className="text-small text-slate" numberOfLines={2}>{a.text}</Text>
+                {busy === `a${a.id}` ? <Text className="text-small text-zred">Finding your kitchen…</Text> : null}
+              </Card></FadeIn>
             ))}
           </View>
         </>
       ) : null}
 
       <Divider />
-      <Text style={[type.label, { marginBottom: space(3) }]}>Or just look at a kitchen’s menu</Text>
-      <View style={{ gap: space(2) }}>
+      <Text className="mb-3 text-xs font-bold uppercase tracking-widest text-faint">Or just look at a kitchen’s menu</Text>
+      <View className="gap-2">
         {branches.map((b) => (
           <Pressable key={b.id} onPress={() => browseKitchen(b)} accessibilityRole="button"
-            style={({ pressed }) => [{ paddingVertical: space(3), borderBottomWidth: 1, borderBottomColor: colors.line }, pressed && { opacity: 0.6 }]}>
-            <Text style={{ fontWeight: '700', color: colors.ink }}>{b.name}</Text>
-            <Text style={type.small} numberOfLines={1}>{b.address}</Text>
+            className="border-b border-line py-3 active:opacity-60">
+            <Text className="font-bold text-ink">{b.name}</Text>
+            <Text className="text-small text-slate" numberOfLines={1}>{b.address}</Text>
           </Pressable>
         ))}
       </View>

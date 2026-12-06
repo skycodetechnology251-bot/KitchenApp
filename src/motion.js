@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Pressable, Text, View } from 'react-native';
+import { cssInterop } from 'nativewind';
 
 /**
  * Small, purposeful motion built on React Native's Animated (native driver, no extra packages).
@@ -12,17 +13,21 @@ AccessibilityInfo.addEventListener?.('reduceMotionChanged', (v) => { reduced = !
 export const reduceMotion = () => reduced;
 
 /** Content rises into place: lists stagger in, one card after another. */
-export function FadeIn({ index = 0, delay = 0, distance = 14, style, children }) {
+export function FadeIn({ index = 0, delay = 0, distance = 14, style, className, children }) {
   const v = useRef(new Animated.Value(reduced ? 1 : 0)).current;
   useEffect(() => {
     if (reduced) return;
     Animated.timing(v, { toValue: 1, duration: 360, delay: delay + Math.min(index, 8) * 55, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   }, []);
   const translateY = v.interpolate({ inputRange: [0, 1], outputRange: [distance, 0] });
-  return <Animated.View style={[style, { opacity: v, transform: [{ translateY }] }]}>{children}</Animated.View>;
+  return <Animated.View className={className} style={[style, { opacity: v, transform: [{ translateY }] }]}>{children}</Animated.View>;
 }
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+// Let Tailwind classes style the animated wrappers too.
+cssInterop(Animated.View, { className: 'style' });
+cssInterop(Animated.Text, { className: 'style' });
+cssInterop(AnimatedPressable, { className: 'style' });
 
 /** A Pressable that gives a little under the thumb (springs to 97%). Same props as Pressable. */
 export function Pressy({ children, style, scaleTo = 0.97, onPressIn, onPressOut, ...props }) {
@@ -41,7 +46,7 @@ export function Pressy({ children, style, scaleTo = 0.97, onPressIn, onPressOut,
 }
 
 /** Pops (scale 1 → 1.18 → 1) whenever `value` changes — counts, totals, toggles. */
-export function Bump({ value, children, style, amount = 1.18, mount = false }) {
+export function Bump({ value, children, style, className, amount = 1.18, mount = false }) {
   const s = useRef(new Animated.Value(1)).current;
   const first = useRef(!mount);
   useEffect(() => {
@@ -50,18 +55,18 @@ export function Bump({ value, children, style, amount = 1.18, mount = false }) {
     s.setValue(amount);
     Animated.spring(s, { toValue: 1, speed: 18, bounciness: 14, useNativeDriver: true }).start();
   }, [value]);
-  return <Animated.View style={[style, { transform: [{ scale: s }] }]}>{children}</Animated.View>;
+  return <Animated.View className={className} style={[style, { transform: [{ scale: s }] }]}>{children}</Animated.View>;
 }
 
 /** Slides up from below on mount: the floating cart bar, bottom sheets. */
-export function SlideUp({ children, style }) {
+export function SlideUp({ children, style, className }) {
   const v = useRef(new Animated.Value(reduced ? 0 : 120)).current;
   useEffect(() => { if (!reduced) Animated.spring(v, { toValue: 0, speed: 14, bounciness: 6, useNativeDriver: true }).start(); }, []);
-  return <Animated.View style={[style, { transform: [{ translateY: v }] }]}>{children}</Animated.View>;
+  return <Animated.View className={className} style={[style, { transform: [{ translateY: v }] }]}>{children}</Animated.View>;
 }
 
 /** Endless soft pulse (a live dot, the current step). */
-export function Pulse({ style, children, min = 0.35, duration = 900 }) {
+export function Pulse({ style, className, children, min = 0.35, duration = 900 }) {
   const v = useRef(new Animated.Value(1)).current;
   useEffect(() => {
     if (reduced) return;
@@ -72,11 +77,11 @@ export function Pulse({ style, children, min = 0.35, duration = 900 }) {
     loop.start();
     return () => loop.stop();
   }, []);
-  return <Animated.View style={[style, { opacity: v }]}>{children}</Animated.View>;
+  return <Animated.View className={className} style={[style, { opacity: v }]}>{children}</Animated.View>;
 }
 
 /** Gentle float, for the empty-state plate. */
-export function Bob({ children, style }) {
+export function Bob({ children, style, className }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (reduced) return;
@@ -89,7 +94,7 @@ export function Bob({ children, style }) {
   }, []);
   const translateY = v.interpolate({ inputRange: [0, 1], outputRange: [0, -8] });
   const rotate = v.interpolate({ inputRange: [0, 1], outputRange: ['-4deg', '4deg'] });
-  return <Animated.View style={[style, { transform: [{ translateY }, { rotate }] }]}>{children}</Animated.View>;
+  return <Animated.View className={className} style={[style, { transform: [{ translateY }, { rotate }] }]}>{children}</Animated.View>;
 }
 
 /** Grey placeholder blocks that shimmer while the menu loads. */
@@ -98,7 +103,7 @@ export function Skeleton({ style }) {
 }
 
 /** Counts a number up to its value (wallet balance). */
-export function CountUp({ value, format = (n) => String(n), style, duration = 700 }) {
+export function CountUp({ value, format = (n) => String(n), style, className, duration = 700 }) {
   const [shown, setShown] = useState(reduced ? value : 0);
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -109,7 +114,7 @@ export function CountUp({ value, format = (n) => String(n), style, duration = 70
     Animated.timing(v, { toValue: 1, duration, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start(() => setShown(value));
     return () => v.removeListener(id);
   }, [value]);
-  return <Text style={style}>{format(shown)}</Text>;
+  return <Text className={className} style={style}>{format(shown)}</Text>;
 }
 
 /** Grows a progress bar segment from 0 to full width. */

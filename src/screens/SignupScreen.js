@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Linking, Platform, Pressable, Text, View } from 'react-native';
 import { api } from '../api';
 import { getSiteUrl } from '../config';
 import { useAuth } from '../state';
-import { colors, radius, space, type } from '../theme';
 import { Button, Checkbox, ErrorNote, Field, PasswordField, Screen } from '../ui';
+import { FadeIn } from '../motion';
+
+const LINK = 'font-bold text-zred underline';
 
 
 /**
@@ -86,26 +88,28 @@ export default function SignupScreen({ navigation }) {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
-      <Screen edges={['bottom']} bg={colors.surface}>
-        <Text style={type.display}>Create your account</Text>
-        <Text style={[type.small, { marginTop: space(1), marginBottom: space(6) }]}>Takes a minute. Next we’ll ask how you like to eat.</Text>
+    <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
+      <Screen edges={['bottom']} bg="#fff">
+        <FadeIn>
+          <Text className="text-display text-ink">Create your account</Text>
+          <Text className="mb-6 mt-1 text-small text-slate">Takes a minute. Next we’ll ask how you like to eat.</Text>
+        </FadeIn>
         <ErrorNote message={error} />
 
         {step === 'details' ? (
-          <View style={{ gap: space(5) }}>
+          <View className="gap-5">
             <Field label="Full name *" value={name} onChangeText={setName} placeholder="e.g. Priya" autoComplete="name" textContentType="name"
               error={errors.name} maxLength={80} />
 
-            <View style={{ gap: space(1.5) }}>
-              <Text style={styles.label}>Mobile number *</Text>
-              <View style={[styles.phoneRow, errors.phone && { borderColor: colors.bad }]}>
-                <Text style={styles.prefix}>+91</Text>
-                <Field style={{ flex: 1 }} value={phone} onChangeText={(v) => setPhone(formatPhone(v))} placeholder="98410 23456"
+            <View className="gap-1.5">
+              <Text className="text-sm font-bold text-ink">Mobile number *</Text>
+              <View className="flex-row items-center">
+                <Text className="pr-3 text-[17px] font-bold text-ink">+91</Text>
+                <Field className="flex-1" value={phone} onChangeText={(v) => setPhone(formatPhone(v))} placeholder="98410 23456"
                   keyboardType="number-pad" autoComplete="tel" textContentType="telephoneNumber" accessibilityLabel="Mobile number" />
               </View>
-              {errors.phone ? <Text style={[type.small, { color: colors.bad }]}>{errors.phone}</Text>
-                : <Text style={type.small}>We’ll send a 6-digit code to check it’s your number.</Text>}
+              {errors.phone ? <Text className="text-small text-bad">{errors.phone}</Text>
+                : <Text className="text-small text-slate">We’ll send a 6-digit code to check it’s your number.</Text>}
             </View>
 
             <Field label="Email (optional)" value={email} onChangeText={setEmail} placeholder="you@example.com" keyboardType="email-address"
@@ -121,40 +125,33 @@ export default function SignupScreen({ navigation }) {
               </>
             ) : null}
 
-            <View style={{ gap: space(1) }}>
+            <View className="gap-1">
               <Checkbox checked={terms} onChange={setTerms} accessibilityLabel="I agree to the Terms and Privacy policy">
-                <Text style={type.body}>
-                  I agree to the <Text style={styles.link} onPress={() => Linking.openURL(`${getSiteUrl()}/legal/terms`)}>Terms</Text> and{' '}
-                  <Text style={styles.link} onPress={() => Linking.openURL(`${getSiteUrl()}/legal/privacy`)}>Privacy policy</Text> *
+                <Text className="text-body text-ink">
+                  I agree to the <Text className={LINK} onPress={() => Linking.openURL(`${getSiteUrl()}/legal/terms`)}>Terms</Text> and{' '}
+                  <Text className={LINK} onPress={() => Linking.openURL(`${getSiteUrl()}/legal/privacy`)}>Privacy policy</Text> *
                 </Text>
               </Checkbox>
-              {errors.terms ? <Text style={[type.small, { color: colors.bad, marginLeft: 34 }]}>{errors.terms}</Text> : null}
+              {errors.terms ? <Text className="ml-[34px] text-small text-bad">{errors.terms}</Text> : null}
             </View>
 
-            <Button kind="go" title="Create account" onPress={start} loading={busy} />
+            <Button title="Create account" onPress={start} loading={busy} />
           </View>
         ) : (
-          <View style={{ gap: space(4) }}>
-            <Text style={type.body}>Enter the 6-digit code sent to +91 {phone} to finish.</Text>
+          <View className="gap-4">
+            <Text className="text-body text-ink">Enter the 6-digit code sent to +91 {phone} to finish.</Text>
             <Field value={code} onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad"
               autoComplete="sms-otp" textContentType="oneTimeCode" placeholder="6-digit code" accessibilityLabel="6-digit code" autoFocus />
-            {devCode ? <Text style={[type.small, { color: colors.info }]}>Test mode: your code is {devCode}</Text> : null}
-            <Button kind="go" title="Create account" onPress={finish} loading={busy} disabled={code.length !== 6} />
-            <Pressable onPress={() => { setStep('details'); setCode(''); }} hitSlop={10}><Text style={[styles.link, { textAlign: 'center' }]}>Change my details</Text></Pressable>
+            {devCode ? <Text className="text-small text-info">Test mode: your code is {devCode}</Text> : null}
+            <Button title="Create account" onPress={finish} loading={busy} disabled={code.length !== 6} />
+            <Pressable onPress={() => { setStep('details'); setCode(''); }} hitSlop={10}><Text className="text-center font-bold text-zred">Change my details</Text></Pressable>
           </View>
         )}
 
-        <Pressable onPress={() => navigation.goBack()} style={{ marginTop: space(8) }} hitSlop={10} accessibilityRole="link">
-          <Text style={[type.body, { textAlign: 'center' }]}>Already have an account? <Text style={[styles.link, { color: colors.chilli }]}>Log in</Text></Text>
+        <Pressable onPress={() => navigation.goBack()} className="mt-8" hitSlop={10} accessibilityRole="link">
+          <Text className="text-center text-body text-ink">Already have an account? <Text className="font-bold text-zred">Log in</Text></Text>
         </Pressable>
       </Screen>
     </KeyboardAvoidingView>
   );
 }
-
-const styles = StyleSheet.create({
-  label: { fontSize: 14, fontWeight: '700', color: colors.ink },
-  phoneRow: { flexDirection: 'row', alignItems: 'center', borderRadius: radius.md },
-  prefix: { fontSize: 17, fontWeight: '700', color: colors.ink, paddingRight: space(3) },
-  link: { color: colors.go, fontWeight: '700', textDecorationLine: 'underline' },
-});

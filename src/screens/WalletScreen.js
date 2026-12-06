@@ -1,12 +1,12 @@
 import React, { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Text, TextInput, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../api';
 import { money } from '../format';
 import { payOnline } from '../payments';
 import { useAuth } from '../state';
-import { colors, radius, shadow, space, type } from '../theme';
-import { Button, Card, ErrorNote, Loading, Row, Screen } from '../ui';
+import { shadow } from '../theme';
+import { Button, Card, ErrorNote, Loading, Row, Screen, cx } from '../ui';
 import { CountUp, FadeIn, Pressy } from '../motion';
 
 const PRESETS = [200, 500, 1000, 2000];
@@ -45,48 +45,53 @@ export default function WalletScreen() {
       <ErrorNote message={error} onRetry={load} />
       {data ? (
         <>
-          <View style={styles.hero}>
-            <Text style={styles.heroLabel}>Wallet balance</Text>
-            <CountUp style={styles.heroBig} value={Math.round(Number(data.balance))} format={money} />
-            <Text style={styles.heroSmall}>Used first on every order and meal plan. Refunds land here instantly.</Text>
-          </View>
+          <FadeIn>
+            <View className="rounded-xl bg-zred p-5" style={shadow}>
+              <Text className="font-bold text-white/[0.85]">Daily Table wallet</Text>
+              <CountUp className="mt-0.5 text-[44px] font-extrabold tracking-tight text-white" value={Math.round(Number(data.balance))} format={money} />
+              <Text className="mt-2 text-[13px] text-white/[0.85]">Used first on every order and meal plan. Refunds land here instantly.</Text>
+            </View>
+          </FadeIn>
 
           {p.topup ? (
-            <Card style={{ marginTop: space(4), gap: space(3) }}>
-              <Text style={type.h2}>Add money</Text>
-              <Row style={{ gap: space(2), flexWrap: 'wrap' }}>
+            <Card className="mt-4 gap-3">
+              <Text className="text-h2 text-ink">Add money</Text>
+              <Row className="flex-wrap gap-2">
                 {PRESETS.map((v) => (
                   <Pressy scaleTo={0.93} key={v} onPress={() => setAmount(String(v))} accessibilityRole="button" accessibilityState={{ selected: n === v }}
-                    style={[styles.preset, n === v && styles.presetOn]}>
-                    <Text style={[styles.presetText, n === v && { color: colors.chilli }]}>{money(v)}</Text>
+                    className={cx('rounded-full px-4 py-2', n === v ? 'border-2 border-zred bg-zred-tint' : 'border border-line')}>
+                    <Text className={cx('font-extrabold', n === v ? 'text-zred' : 'text-ink')}>{money(v)}</Text>
                   </Pressy>
                 ))}
               </Row>
-              <View style={styles.amountBox}>
-                <Text style={styles.rupee}>₹</Text>
-                <TextInput value={amount} onChangeText={(v) => setAmount(v.replace(/\D/g, '').slice(0, 5))} keyboardType="number-pad" style={styles.amount} accessibilityLabel="Amount" />
+              <View className="h-[52px] flex-row items-center rounded-md border border-line px-3">
+                <Text className="text-lg font-extrabold text-slate">₹</Text>
+                <TextInput value={amount} onChangeText={(v) => setAmount(v.replace(/\D/g, '').slice(0, 5))} keyboardType="number-pad"
+                  className="flex-1 px-2 text-xl font-extrabold text-ink" accessibilityLabel="Amount" />
               </View>
-              <Text style={type.small}>Between {money(p.topup_min)} and {money(p.topup_max)} · UPI, cards or netbanking</Text>
-              {note ? <Text style={{ color: colors.ok, fontWeight: '700' }}>{note}</Text> : null}
+              <Text className="text-small text-slate">Between {money(p.topup_min)} and {money(p.topup_max)} · UPI, cards or netbanking</Text>
+              {note ? <Text className="font-bold text-emerald">{note}</Text> : null}
               <Button title={busy ? 'Opening payment…' : `Add ${money(n)}`} onPress={topup} loading={busy} disabled={busy || n < p.topup_min || n > p.topup_max} />
             </Card>
           ) : (
-            <Text style={[type.small, { marginTop: space(4) }]}>Adding money online isn’t switched on yet. Refunds and credits from the kitchen still land here.</Text>
+            <Text className="mt-4 text-small text-slate">Adding money online isn’t switched on yet. Refunds and credits from the kitchen still land here.</Text>
           )}
 
-          <Text style={[type.h2, { marginTop: space(6), marginBottom: space(2) }]}>History</Text>
-          <Card style={{ paddingVertical: space(1) }}>
-            {data.transactions.length === 0 ? <Text style={[type.small, { paddingVertical: space(3) }]}>Nothing here yet — your first refund or top-up shows up here.</Text> : null}
+          <Text className="mb-2 mt-6 text-h2 text-ink">History</Text>
+          <Card className="py-1">
+            {data.transactions.length === 0 ? <Text className="py-3 text-small text-slate">Nothing here yet — your first refund or top-up shows up here.</Text> : null}
             {data.transactions.map((t, i) => (
-              <FadeIn key={t.id} index={i}><Row style={{ justifyContent: 'space-between', paddingVertical: space(3), borderTopWidth: i ? 1 : 0, borderTopColor: colors.line, borderStyle: 'dashed' }}>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontWeight: '700', color: colors.ink }}>{t.description}</Text>
-                  <Text style={type.small}>{new Date(t.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</Text>
-                </View>
-                <Text style={{ fontWeight: '800', color: t.type === 'credit' ? colors.ok : colors.ink }}>
-                  {t.type === 'credit' ? '+' : '−'}{money(t.amount)}
-                </Text>
-              </Row></FadeIn>
+              <FadeIn key={t.id} index={i}>
+                <Row className={cx('justify-between py-3', i > 0 && 'border-t border-dashed border-line')}>
+                  <View className="flex-1">
+                    <Text className="font-bold text-ink">{t.description}</Text>
+                    <Text className="text-small text-slate">{new Date(t.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</Text>
+                  </View>
+                  <Text className={cx('font-extrabold', t.type === 'credit' ? 'text-emerald' : 'text-ink')}>
+                    {t.type === 'credit' ? '+ ' : '− '}{money(t.amount)}
+                  </Text>
+                </Row>
+              </FadeIn>
             ))}
           </Card>
         </>
@@ -94,16 +99,3 @@ export default function WalletScreen() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  hero: { backgroundColor: colors.chilli, borderRadius: radius.xl, padding: space(5), ...shadow },
-  heroLabel: { color: 'rgba(255,255,255,0.85)', fontWeight: '700' },
-  heroBig: { color: '#fff', fontSize: 44, fontWeight: '800', letterSpacing: -1, marginTop: 2 },
-  heroSmall: { color: 'rgba(255,255,255,0.85)', marginTop: space(2), fontSize: 13 },
-  preset: { paddingHorizontal: space(4), paddingVertical: space(2), borderRadius: radius.pill, borderWidth: 1, borderColor: colors.line },
-  presetOn: { borderColor: colors.chilli, borderWidth: 2, backgroundColor: colors.chilliTint },
-  presetText: { fontWeight: '800', color: colors.ink },
-  amountBox: { flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: colors.line, borderRadius: radius.md, paddingHorizontal: space(3), height: 52 },
-  rupee: { fontSize: 18, fontWeight: '800', color: colors.muted },
-  amount: { flex: 1, fontSize: 20, fontWeight: '800', color: colors.ink, paddingHorizontal: space(2) },
-});

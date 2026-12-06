@@ -1,6 +1,6 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, space, type } from './theme';
+import { Pressable, ScrollView, Text, View } from 'react-native';
+import { cx } from './ui';
 
 const TICK = 12; // px between ticks
 
@@ -40,25 +40,25 @@ export default function Ruler({ label, unit, min, max, step, major, start, value
   };
 
   return (
-    <View style={{ gap: space(2) }}
+    <View className="gap-2"
       accessible accessibilityRole="adjustable" accessibilityLabel={`${label} in ${unit}`}
       accessibilityValue={{ text: shown === null ? 'Not set' : `${shown.toFixed(decimals)} ${unit}` }}
       onAccessibilityAction={(e) => nudge(e.nativeEvent.actionName === 'increment' ? step : -step)}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}>
-      <View style={styles.head}>
-        <Text style={styles.label}>{label} <Text style={styles.optional}>(optional)</Text></Text>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>
-          {shown === null ? <Text style={styles.unset}>Not set</Text> : <Text style={styles.value}>{shown.toFixed(decimals)}</Text>}
-          <Text style={type.small}>{unit}</Text>
+      <View className="flex-row items-baseline justify-between">
+        <Text className="text-[15px] font-bold text-ink">{label} <Text className="font-medium text-faint">(optional)</Text></Text>
+        <View className="flex-row items-baseline gap-1.5">
+          {shown === null ? <Text className="text-[15px] font-semibold text-faint">Not set</Text> : <Text className="text-[22px] font-extrabold text-ink">{shown.toFixed(decimals)}</Text>}
+          <Text className="text-small text-slate">{unit}</Text>
           {shown !== null ? (
             <Pressable onPress={() => { touched.current = false; setLive(null); onChange(null); }} hitSlop={8}>
-              <Text style={styles.clear}>Clear</Text>
+              <Text className="text-[13px] text-slate underline">Clear</Text>
             </Pressable>
           ) : null}
         </View>
       </View>
 
-      <View style={styles.window} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      <View className="h-[68px] justify-center overflow-hidden rounded-md bg-sunk" onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {width ? (
           <ScrollView
             ref={scroller}
@@ -83,32 +83,16 @@ export default function Ruler({ label, unit, min, max, step, major, start, value
               const isMajor = Math.abs(v % major) < 1e-6;
               const isWhole = Math.abs(v % 1) < 1e-6;
               return (
-                <View key={v} style={styles.tick}>
-                  <View style={[styles.line, isWhole && styles.mid, isMajor && styles.major]} />
-                  {isMajor ? <Text style={styles.num}>{Math.round(v)}</Text> : null}
+                <View key={v} className="h-[68px] w-3 items-center">
+                  <View className={cx(isMajor ? 'h-7 w-0.5 bg-[#8E8E96]' : isWhole ? 'h-[18px] w-px bg-[#B5B5BC]' : 'h-3 w-px bg-[#C9C9CF]')} />
+                  {isMajor ? <Text className="absolute top-8 w-10 text-center text-xs font-semibold text-slate">{Math.round(v)}</Text> : null}
                 </View>
               );
             })}
           </ScrollView>
         ) : null}
-        <View pointerEvents="none" style={[styles.needle, shown === null && { backgroundColor: colors.faint }]} />
+        <View pointerEvents="none" className={cx('absolute left-1/2 top-0 -ml-[1.5px] h-[42px] w-[3px] rounded-sm', shown === null ? 'bg-faint' : 'bg-zred')} />
       </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  label: { fontSize: 15, fontWeight: '700', color: colors.ink },
-  optional: { fontWeight: '500', color: colors.faint },
-  value: { fontSize: 22, fontWeight: '800', color: colors.ink },
-  unset: { fontSize: 15, fontWeight: '600', color: colors.faint },
-  clear: { color: colors.muted, textDecorationLine: 'underline', fontSize: 13 },
-  window: { height: 68, borderRadius: radius.md, backgroundColor: colors.sunk, overflow: 'hidden', justifyContent: 'center' },
-  tick: { width: TICK, height: 68, alignItems: 'center' },
-  line: { width: 1, height: 12, backgroundColor: '#C9C9CF' },
-  mid: { height: 18, backgroundColor: '#B5B5BC' },
-  major: { width: 2, height: 28, backgroundColor: '#8E8E96' },
-  num: { position: 'absolute', top: 32, width: 40, textAlign: 'center', fontSize: 12, fontWeight: '600', color: colors.muted },
-  needle: { position: 'absolute', left: '50%', marginLeft: -1.5, top: 0, width: 3, height: 42, borderRadius: 2, backgroundColor: colors.go },
-});

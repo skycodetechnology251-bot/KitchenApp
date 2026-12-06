@@ -3,13 +3,13 @@
     "name": "Daily Table",
     "slug": "daily-table",
     "scheme": "dailytable",
-    "version": "2.0.0",
+    "version": "2.6.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
-    "backgroundColor": "#F6F1EA",
+    "backgroundColor": "#F8F8F8",
     "splash": {
-      "backgroundColor": "#E05A2B"
+      "backgroundColor": "#E23744"
     },
     "ios": {
       "bundleIdentifier": "in.dailytable.app",

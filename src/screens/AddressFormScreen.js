@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
 import * as Location from 'expo-location';
 import { api } from '../api';
-import { colors, radius, space, type } from '../theme';
-import { BottomBar, Button, ErrorNote, Field, Pill, Row, Screen } from '../ui';
+import { shadow } from '../theme';
+import { BottomBar, Button, ErrorNote, Field, Pill, Row, Screen, cx } from '../ui';
+import { Pressy } from '../motion';
 
 const LABELS = ['Home', 'Office', 'Other'];
 
@@ -64,24 +65,24 @@ export default function AddressFormScreen({ navigation, route }) {
   };
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.paper }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
+    <KeyboardAvoidingView className="flex-1 bg-canvas" behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={90}>
       <Screen edges={[]}>
         <ErrorNote message={error} />
 
-        <View style={styles.pinCard}>
-          <Text style={type.h2}>{coords ? 'Pin saved' : 'Where is the door?'}</Text>
-          <Text style={type.small}>{coords ? `${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}` : 'Stand at the entrance and use your location. The kitchen uses this pin to deliver.'}</Text>
+        <View className="gap-2 rounded-md bg-white p-4" style={shadow}>
+          <Text className="text-h2 text-ink">{coords ? '📍 ' : ''}{coords ? 'Pin saved' : 'Where is the door?'}</Text>
+          <Text className="text-small text-slate">{coords ? `${coords.lat.toFixed(5)}, ${coords.lng.toFixed(5)}` : 'Stand at the entrance and use your location. The kitchen uses this pin to deliver.'}</Text>
           {served ? <Pill tone="ok">{served} delivers here</Pill> : served === false ? <Pill tone="bad">No kitchen delivers here yet</Pill> : null}
-          <Button small kind={coords ? 'outline' : 'dark'} title={coords ? 'Update pin' : 'Use where I am'} onPress={locate} loading={locating} style={{ alignSelf: 'flex-start' }} />
+          <Button small kind={coords ? 'outline' : 'dark'} title={coords ? 'Update pin' : 'Use where I am'} onPress={locate} loading={locating} className="self-start" />
         </View>
 
-        <View style={{ gap: space(4), marginTop: space(5) }}>
+        <View className="mt-5 gap-4">
           <Row>
             {LABELS.map((l) => (
-              <Pressable key={l} onPress={() => setLabel(l)} accessibilityRole="radio" accessibilityState={{ checked: label === l }}
-                style={[styles.chip, label === l && styles.chipOn]}>
-                <Text style={[styles.chipText, label === l && { color: '#fff' }]}>{l}</Text>
-              </Pressable>
+              <Pressy scaleTo={0.94} key={l} onPress={() => setLabel(l)} accessibilityRole="radio" accessibilityState={{ checked: label === l }}
+                className={cx('min-h-[42px] justify-center rounded-full border-[1.5px] px-5', label === l ? 'border-zred bg-zred' : 'border-line bg-white')}>
+                <Text className={cx('font-bold', label === l ? 'text-white' : 'text-ink')}>{l}</Text>
+              </Pressy>
             ))}
           </Row>
           <Field label="Flat, house no., building" value={line1} onChangeText={setLine1} placeholder="Flat 4B, Lotus Apartments" />
@@ -95,10 +96,3 @@ export default function AddressFormScreen({ navigation, route }) {
     </KeyboardAvoidingView>
   );
 }
-
-const styles = StyleSheet.create({
-  pinCard: { gap: space(2), padding: space(4), borderRadius: radius.md, backgroundColor: colors.sunk },
-  chip: { minHeight: 42, paddingHorizontal: space(5), borderRadius: radius.pill, borderWidth: 1.5, borderColor: colors.line, backgroundColor: colors.surface, justifyContent: 'center' },
-  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-  chipText: { fontWeight: '700', color: colors.ink },
-});

@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { connectServer } from '../config';
-import { colors, radius, space, type } from '../theme';
 import { Button, Field } from '../ui';
+import { Bob, FadeIn } from '../motion';
 
 /**
  * First launch of the ready-made APK: which Daily Table site should the app use?
@@ -28,12 +28,18 @@ export default function ServerScreen({ onConnected }) {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }}>
-      <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={styles.wrap} keyboardShouldPersistTaps="handled">
-          <View style={styles.logo} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"><View style={styles.logoInner} /></View>
-          <Text style={[type.display, { textAlign: 'center' }]}>Welcome to Daily Table</Text>
-          <Text style={[type.body, styles.lead]}>Enter the website address of your Daily Table kitchen to connect the app.</Text>
+    <SafeAreaView className="flex-1 bg-white">
+      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView contentContainerClassName="grow p-6 pt-12" keyboardShouldPersistTaps="handled">
+          <Bob className="mb-5 self-center">
+            <View className="h-[72px] w-[72px] items-center justify-center rounded-full bg-zred" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <View className="h-[34px] w-[34px] rounded-full border-[6px] border-[#FFE4DC] bg-[#FFF6F2]" />
+            </View>
+          </Bob>
+          <FadeIn>
+            <Text className="text-center text-display text-ink">Welcome to Daily Table</Text>
+            <Text className="mb-8 mt-2 text-center text-body text-slate">Enter the website address of your Daily Table kitchen to connect the app.</Text>
+          </FadeIn>
 
           <Field
             label="Website address"
@@ -49,20 +55,12 @@ export default function ServerScreen({ onConnected }) {
             hint="Ask the kitchen if you don't know it. You only do this once."
             accessibilityLabel="Website address"
           />
-          <Button title="Connect" onPress={connect} loading={busy} disabled={!address.trim()} kind="go" style={{ marginTop: space(5) }} />
-          <View style={styles.note}>
-            <Text style={type.small}>The app checks the address is a Daily Table site before it connects. You can change it later in Account.</Text>
+          <Button title="Connect" onPress={connect} loading={busy} disabled={!address.trim()} className="mt-5" />
+          <View className="mt-5 rounded-md bg-sunk p-3.5">
+            <Text className="text-small text-slate">The app checks the address is a Daily Table site before it connects. You can change it later in Account.</Text>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({
-  wrap: { padding: space(6), paddingTop: space(12), flexGrow: 1 },
-  logo: { width: 72, height: 72, borderRadius: 36, backgroundColor: colors.chilli, alignSelf: 'center', alignItems: 'center', justifyContent: 'center', marginBottom: space(5) },
-  logoInner: { width: 34, height: 34, borderRadius: 17, borderWidth: 6, borderColor: '#FFE4DC', backgroundColor: '#FFF6F2' },
-  lead: { textAlign: 'center', color: colors.muted, marginTop: space(2), marginBottom: space(8) },
-  note: { marginTop: space(5), padding: space(3.5), backgroundColor: colors.sunk, borderRadius: radius.md },
-});

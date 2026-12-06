@@ -1,12 +1,12 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, RefreshControl, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../api';
 import { addDays, isoDate, money, timeLeft } from '../format';
 import { useAuth, useBasket, useFavs, usePlace } from '../state';
-import { colors, mealColor, radius, shadow, space, type } from '../theme';
-import { AddButton, Button, Chip, HeartButton, DishImage, Empty, ErrorNote, FoodMark, OfferRibbon, Pill, RatingPill, Row, SearchBar, SectionTitle } from '../ui';
+import { colors, shadow } from '../theme';
+import { cx, AddButton, Button, Chip, HeartButton, DishImage, Empty, ErrorNote, FoodMark, OfferRibbon, Pill, RatingPill, Row, SearchBar, SectionTitle } from '../ui';
 import { Bump, FadeIn, Pressy, Pulse, SlideUp } from '../motion';
 
 const SORTS = [
@@ -77,30 +77,30 @@ export default function TodayScreen({ navigation }) {
   const toggle = (k) => setFilters((f) => (f.includes(k) ? f.filter((x) => x !== k) : [...f, k]));
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.surface }} edges={['top']}>
+    <SafeAreaView className="flex-1 bg-white" edges={['top']}>
       <ScrollView
         stickyHeaderIndices={[1]}
-        contentContainerStyle={{ paddingBottom: active || count ? 120 : space(8) }}
+        contentContainerClassName={active || count ? 'pb-[120px]' : 'pb-8'}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={colors.chilli} />}
       >
         {/* Location header */}
-        <View style={styles.header}>
-          <Pressable style={{ flex: 1 }} onPress={() => navigation.navigate('Place')} accessibilityRole="button"
+        <View className="flex-row items-center gap-3 px-4 pb-3 pt-2">
+          <Pressable className="flex-1 active:opacity-70" onPress={() => navigation.navigate('Place')} accessibilityRole="button"
             accessibilityLabel={place ? `Delivering to ${place.label}. Change location` : 'Set delivery location'}>
-            <Row style={{ gap: 6 }}>
+            <Row className="gap-1.5">
               <PinIcon />
-              <Text style={styles.placeLabel} numberOfLines={1}>{place ? place.label : 'Set location'}</Text>
-              <Text style={styles.caret}>⌄</Text>
+              <Text className="shrink text-lg font-extrabold text-ink" numberOfLines={1}>{place ? place.label : 'Set location'}</Text>
+              <Text className="-mt-1.5 text-base text-ink">⌄</Text>
             </Row>
-            <Text style={styles.placeSub} numberOfLines={1}>{place ? `${place.text || ''}${place.text ? ' · ' : ''}${place.branch.name}` : 'Find the kitchen that delivers to you'}</Text>
+            <Text className="ml-[22px] mt-0.5 text-[13px] text-slate" numberOfLines={1}>{place ? `${place.text || ''}${place.text ? ' · ' : ''}${place.branch.name}` : 'Find the kitchen that delivers to you'}</Text>
           </Pressable>
-          <Pressable onPress={() => navigation.navigate(isGuest ? 'Login' : 'Account')} accessibilityRole="button" accessibilityLabel="Account" style={styles.avatar}>
-            <Text style={styles.avatarText}>{(customer?.name || 'G')[0].toUpperCase()}</Text>
+          <Pressable onPress={() => navigation.navigate(isGuest ? 'Login' : 'Account')} accessibilityRole="button" accessibilityLabel="Account" className="h-10 w-10 items-center justify-center rounded-full bg-zred-tint">
+            <Text className="text-[17px] font-extrabold text-zred">{(customer?.name || 'G')[0].toUpperCase()}</Text>
           </Pressable>
         </View>
 
         {/* Sticky search */}
-        <View style={styles.searchWrap}>
+        <View className="bg-white px-4 py-2">
           <SearchBar placeholder={'Search “curd rice” or “dosa”'} onPress={() => navigation.navigate('Menu', { focusSearch: Date.now() })} />
         </View>
 
@@ -112,36 +112,36 @@ export default function TodayScreen({ navigation }) {
         ) : (
           <>
             {/* Promo banner */}
-            <View style={styles.banner}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.bannerKicker}>{isTomorrow ? 'TOMORROW’S MENU IS OUT' : 'COOKED FRESH TODAY'}</Text>
-                <Text style={styles.bannerTitle}>Home-style meals from {place.branch.name.replace(' kitchen', '')}</Text>
-                {!isGuest && customer ? <Text style={styles.bannerSub}>Wallet balance {money(customer.wallet_balance)}</Text> : null}
+            <View className="mx-4 mt-4 flex-row items-center overflow-hidden rounded-xl bg-zred p-5">
+              <View className="flex-1">
+                <Text className="text-[11px] font-extrabold tracking-[1.2px] text-[#FFD9D5]">{isTomorrow ? 'TOMORROW’S MENU IS OUT' : 'COOKED FRESH TODAY'}</Text>
+                <Text className="mt-1.5 text-[22px] font-extrabold leading-[27px] text-white">Home-style meals from {place.branch.name.replace(' kitchen', '')}</Text>
+                {!isGuest && customer ? <Text className="mt-2 text-[13px] font-semibold text-[#FFE7E4]">Wallet balance {money(customer.wallet_balance)}</Text> : null}
               </View>
-              <View style={styles.bannerPlate}><View style={styles.bannerPlateIn} /></View>
+              <View className="-mr-[30px] h-[92px] w-[92px] items-center justify-center rounded-full bg-white/20"><View className="h-[58px] w-[58px] rounded-full border-[6px] border-[#F7B9B3] bg-white" /></View>
             </View>
 
-            <SectionTitle style={{ marginHorizontal: space(4) }}>{isTomorrow ? 'Pick a meal for tomorrow' : 'What’s cooking today'}</SectionTitle>
+            <SectionTitle className="mx-4">{isTomorrow ? 'Pick a meal for tomorrow' : 'What’s cooking today'}</SectionTitle>
 
             {/* Meal circles */}
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space(4), gap: space(4) }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-4 px-4">
               {meals.map(({ meal, items: mi }) => {
                 const on = current?.meal.id === meal.id;
                 const first = mi[0]?.dish;
                 return (
-                  <Pressable key={meal.id} onPress={() => setMealId(meal.id)} style={styles.mealItem} accessibilityRole="tab" accessibilityState={{ selected: on }}>
-                    <Bump value={on} amount={on ? 1.08 : 1}><View style={[styles.mealRing, { borderColor: on ? mealColor(meal.slug) : 'transparent' }]}>
-                      <DishImage uri={first?.photo_url} name={first?.name || meal.name} style={styles.mealCircle} />
+                  <Pressable key={meal.id} onPress={() => setMealId(meal.id)} className="w-20 items-center" accessibilityRole="tab" accessibilityState={{ selected: on }}>
+                    <Bump value={on} amount={on ? 1.08 : 1}><View className={cx('rounded-full border-[2.5px] p-[3px]', on ? 'border-zred' : 'border-transparent')}>
+                      <DishImage uri={first?.photo_url} name={first?.name || meal.name} className="h-[70px] w-[70px] rounded-full" />
                     </View></Bump>
-                    <Text style={[styles.mealName, on && { color: colors.ink, fontWeight: '800' }]}>{meal.name}</Text>
-                    <Text style={[styles.mealTime, !meal.is_open && { color: colors.faint }]}>{meal.is_open ? `till ${meal.cutoff_label}` : 'Closed'}</Text>
+                    <Text className={cx('mt-1.5 text-sm', on ? 'font-extrabold text-ink' : 'font-semibold text-slate')}>{meal.name}</Text>
+                    <Text className={cx('mt-px text-tiny font-semibold', meal.is_open ? 'text-slate' : 'text-faint')}>{meal.is_open ? `till ${meal.cutoff_label}` : 'Closed'}</Text>
                   </Pressable>
                 );
               })}
             </ScrollView>
 
             {/* Filters */}
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space(4), gap: space(2), paddingVertical: space(4) }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 px-4 py-4">
               <Chip label={sort === 'relevance' ? 'Sort ⌄' : `${SORTS.find(([k]) => k === sort)[1].split(':')[0]} ⌄`} on={sort !== 'relevance'} onPress={() => setSortOpen(true)} />
               {FILTERS.map((f) => (
                 <Chip key={f.key} label={f.label} on={filters.includes(f.key)} onPress={() => toggle(f.key)}
@@ -150,24 +150,24 @@ export default function TodayScreen({ navigation }) {
             </ScrollView>
 
             {/* Meal plan nudge */}
-            <Pressy onPress={() => (isGuest ? navigation.navigate('Login', { reason: 'Log in to start a meal plan.' }) : navigation.navigate('Plans'))} accessibilityRole="button" style={styles.planCard}>
-              <View style={styles.planIcon}><Text style={{ color: '#fff', fontSize: 18, fontWeight: '800' }}>↻</Text></View>
-              <View style={{ flex: 1 }}>
-                <Text style={{ fontWeight: '800', color: colors.ink, fontSize: 15 }}>Lunch sorted, every weekday</Text>
-                <Text style={type.small}>Start a meal plan — we order for you each day.</Text>
+            <Pressy onPress={() => (isGuest ? navigation.navigate('Login', { reason: 'Log in to start a meal plan.' }) : navigation.navigate('Plans'))} accessibilityRole="button" className="mx-4 mb-4 flex-row items-center gap-3 rounded-lg bg-white p-3" style={shadow}>
+              <View className="h-11 w-11 items-center justify-center overflow-hidden rounded-md bg-offer-blue"><View className="absolute bottom-0 right-0 top-0 w-2 bg-offer-gold" /><Text className="text-lg font-extrabold text-white">↻</Text></View>
+              <View className="flex-1">
+                <Text className="text-[15px] font-extrabold text-ink">Lunch sorted, every weekday</Text>
+                <Text className="text-small text-slate">Start a meal plan — we order for you each day.</Text>
               </View>
-              <Text style={{ color: colors.faint, fontSize: 20 }}>›</Text>
+              <Text className="text-xl text-faint">›</Text>
             </Pressy>
 
             {current ? (
-              <SectionTitle style={{ marginHorizontal: space(4), marginTop: 0 }}>
+              <SectionTitle className="mx-4 mt-0">
                 {`${items.length} ${current.meal.name} dishes${current.meal.is_open && left ? ` · order in ${left}` : ''}`}
               </SectionTitle>
             ) : null}
 
             {/* Dish cards */}
-            <View style={{ paddingHorizontal: space(4), gap: space(5) }}>
-              {items.length === 0 ? <Text style={[type.small, { textAlign: 'center', paddingVertical: space(6) }]}>Nothing matches those filters — loosen one and the menu comes back.</Text> : null}
+            <View className="gap-5 px-4">
+              {items.length === 0 ? <Text className="py-6 text-center text-small text-slate">Nothing matches those filters — loosen one and the menu comes back.</Text> : null}
               {items.map((item, i) => (
                 <FadeIn key={`${current.meal.id}-${item.menu_item_id}`} index={i}><DishCard fav={favs.has(item.dish.id)} onFav={() => toggleFav(item.dish.id)} item={item} closed={!current.meal.is_open} slot={current.meal.slot_label}
                   qty={qtyOf(ctx, item.menu_item_id)}
@@ -184,14 +184,14 @@ export default function TodayScreen({ navigation }) {
 
       {/* Sort sheet */}
       <Modal visible={sortOpen} transparent animationType="fade" onRequestClose={() => setSortOpen(false)}>
-        <Pressable style={styles.sheetBack} onPress={() => setSortOpen(false)} accessibilityLabel="Close" />
-        <SlideUp style={styles.sheet}>
-          <View style={styles.grab} />
-          <Text style={[type.title, { marginBottom: space(2) }]}>Sort by</Text>
+        <Pressable className="flex-1 bg-black/40" onPress={() => setSortOpen(false)} accessibilityLabel="Close" />
+        <SlideUp className="rounded-t-[24px] bg-white p-5 pb-10" style={shadow}>
+          <View className="mb-4 h-1 w-10 self-center rounded-sm bg-line" />
+          <Text className="mb-2 text-title text-ink">Sort by</Text>
           {SORTS.map(([k, l]) => (
-            <Pressy key={k} onPress={() => { setSort(k); setSortOpen(false); }} accessibilityRole="radio" accessibilityState={{ selected: sort === k }} style={styles.sortRow}>
-              <Text style={[type.body, sort === k && { fontWeight: '800' }]}>{l}</Text>
-              <View style={[styles.radio, sort === k && { borderColor: colors.chilli }]}>{sort === k ? <View style={styles.radioIn} /> : null}</View>
+            <Pressy key={k} onPress={() => { setSort(k); setSortOpen(false); }} accessibilityRole="radio" accessibilityState={{ selected: sort === k }} className="flex-row items-center justify-between border-b border-sunk py-3.5">
+              <Text className={cx('text-body text-ink', sort === k && 'font-extrabold')}>{l}</Text>
+              <View className={cx('h-[22px] w-[22px] items-center justify-center rounded-full border-2', sort === k ? 'border-zred' : 'border-line')}>{sort === k ? <View className="h-[11px] w-[11px] rounded-full bg-zred" /> : null}</View>
             </Pressy>
           ))}
         </SlideUp>
@@ -199,24 +199,24 @@ export default function TodayScreen({ navigation }) {
 
       {/* Floating cart / live-order bar */}
       {count ? (
-        <SlideUp key="cart" style={styles.floatWrap}>
-          <Pressy onPress={() => navigation.navigate('Basket')} style={[styles.float, { backgroundColor: colors.chilli }]} accessibilityRole="button">
+        <SlideUp key="cart" className="absolute bottom-3 left-4 right-4">
+          <Pressy onPress={() => navigation.navigate('Basket')} className="min-h-[60px] flex-row items-center justify-between gap-3 rounded-md bg-zred px-4" style={shadow} accessibilityRole="button">
             <View>
-              <Text style={styles.floatSmall}>{count} {count === 1 ? 'item' : 'items'} added · {basket.mealName}</Text>
-              <Bump value={subtotal} amount={1.08} style={{ alignSelf: 'flex-start' }}><Text style={styles.floatBig}>{money(subtotal)}</Text></Bump>
+              <Text className="text-[12.5px] font-semibold text-white/90">{count} {count === 1 ? 'item' : 'items'} added · {basket.mealName}</Text>
+              <Bump value={subtotal} amount={1.08} style={{ alignSelf: 'flex-start' }}><Text className="text-base font-extrabold text-white">{money(subtotal)}</Text></Bump>
             </View>
-            <Text style={styles.floatBig}>View cart ›</Text>
+            <Text className="text-base font-extrabold text-white">View cart ›</Text>
           </Pressy>
         </SlideUp>
       ) : active ? (
-        <SlideUp key="live" style={styles.floatWrap}>
-        <Pressy onPress={() => navigation.navigate('Order', { id: active.id })} style={[styles.float, { backgroundColor: colors.okDark }]} accessibilityRole="button">
-          <Pulse style={styles.liveDot} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.floatBig} numberOfLines={1}>{active.meal.name} · {active.status_label}</Text>
-            <Text style={styles.floatSmall}>{active.meal.slot_label}{active.delivery_code ? ` · Code ${active.delivery_code}` : ''}</Text>
+        <SlideUp key="live" className="absolute bottom-3 left-4 right-4">
+        <Pressy onPress={() => navigation.navigate('Order', { id: active.id })} className="min-h-[60px] flex-row items-center justify-between gap-3 rounded-md bg-emerald-dark px-4" style={shadow} accessibilityRole="button">
+          <Pulse className="h-2.5 w-2.5 rounded-full bg-[#7CF0A0]" />
+          <View className="flex-1">
+            <Text className="text-base font-extrabold text-white" numberOfLines={1}>{active.meal.name} · {active.status_label}</Text>
+            <Text className="text-[12.5px] font-semibold text-white/90">{active.meal.slot_label}{active.delivery_code ? ` · Code ${active.delivery_code}` : ''}</Text>
           </View>
-          <Text style={styles.floatBig}>Track ›</Text>
+          <Text className="text-base font-extrabold text-white">Track ›</Text>
         </Pressy>
         </SlideUp>
       ) : null}
@@ -232,29 +232,29 @@ function DishCard({ item, qty, onQty, onOpen, closed, slot, fav, onFav }) {
   const d = item.dish;
   const off = item.was_price ? Math.round(item.was_price - item.price) : 0;
   return (
-    <Pressy scaleTo={0.98} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${d.name}, ${money(item.price)}`} style={[styles.card, (item.sold_out || closed) && { opacity: 0.7 }]}>
+    <Pressy scaleTo={0.98} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${d.name}, ${money(item.price)}`} className={cx('rounded-xl bg-white p-2.5', (item.sold_out || closed) && 'opacity-70')} style={shadow}>
       <View>
-        <DishImage uri={d.photo_url} name={d.name} style={styles.cardImg} />
-        <View style={styles.imgShade} />
-        <HeartButton on={fav} onPress={onFav} label={d.name} style={styles.heartPos} />
-        {off ? <OfferRibbon amount={off} style={styles.ribbon} />
-          : item.sold_out ? <Text style={styles.imgOffer}>All gone for today</Text>
-          : item.portions_left <= 5 ? <Text style={styles.imgOffer}>Only {item.portions_left} left — hurry!</Text> : null}
+        <DishImage uri={d.photo_url} name={d.name} className="aspect-video w-full rounded-lg" />
+        <View className="absolute bottom-0 left-0 right-0 h-14 rounded-b-lg bg-black/20" />
+        <HeartButton on={fav} onPress={onFav} label={d.name} className="absolute right-2.5 top-2.5" />
+        {off ? <OfferRibbon amount={off} className="absolute bottom-3 left-0" />
+          : item.sold_out ? <Text className="absolute bottom-3 left-3 text-sm font-extrabold text-white">All gone for today</Text>
+          : item.portions_left <= 5 ? <Text className="absolute bottom-3 left-3 text-sm font-extrabold text-white">Only {item.portions_left} left — hurry!</Text> : null}
       </View>
-      <View style={styles.cardBody}>
-        <View style={styles.cardRow}>
-          <View style={[styles.cardRow, { flex: 1, gap: 6 }]}>
+      <View className="px-1.5 pb-1 pt-3">
+        <View className="flex-row items-center gap-3">
+          <View className="flex-1 flex-row items-center gap-1.5">
             <FoodMark type={d.food_type} size={14} />
-            <Text style={styles.cardName} numberOfLines={1}>{d.name}</Text>
+            <Text className="shrink text-[17px] font-extrabold tracking-tight text-ink" numberOfLines={1}>{d.name}</Text>
           </View>
           <RatingPill dish={d} />
         </View>
-        <View style={[styles.cardRow, { marginTop: 4 }]}>
-          <Text style={[type.small, { flex: 1 }]} numberOfLines={1}>{d.nutrition.calories ? `${d.nutrition.calories} kcal` : d.food_type_label}{d.nutrition.protein_g >= 20 ? ' · High protein' : ''}</Text>
-          <Text style={styles.cardPrice}>{item.was_price ? <Text style={styles.was}>{money(item.was_price)} </Text> : null}{money(item.price)}</Text>
+        <View className="mt-1 flex-row items-center gap-3">
+          <Text className="flex-1 text-small text-slate" numberOfLines={1}>{d.nutrition.calories ? `${d.nutrition.calories} kcal` : d.food_type_label}{d.nutrition.protein_g >= 20 ? ' · High protein' : ''}</Text>
+          <Text className="text-[15px] font-bold text-ink">{item.was_price ? <Text className="font-normal text-faint line-through">{money(item.was_price)} </Text> : null}{money(item.price)}</Text>
         </View>
-        <View style={styles.cardFoot}>
-          <Text style={[type.small, { flex: 1 }]} numberOfLines={1}>🛵  {closed ? 'Orders closed' : slot}</Text>
+        <View className="mt-3 flex-row items-center gap-3 border-t border-dashed border-line pt-3">
+          <Text className="flex-1 text-small text-slate" numberOfLines={1}>🛵  {closed ? 'Orders closed' : slot}</Text>
           {!item.sold_out ? <AddButton value={qty} onChange={onQty} max={item.portions_left} label={d.name} disabled={closed} /> : null}
         </View>
       </View>
@@ -264,57 +264,10 @@ function DishCard({ item, qty, onQty, onOpen, closed, slot, fav, onFav }) {
 
 function PinIcon() {
   return (
-    <View style={{ width: 16, height: 20, alignItems: 'center' }} accessibilityElementsHidden>
-      <View style={{ width: 15, height: 15, borderRadius: 8, borderBottomRightRadius: 0, backgroundColor: colors.chilli, transform: [{ rotate: '45deg' }], alignItems: 'center', justifyContent: 'center' }}>
-        <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: '#fff' }} />
+    <View className="h-5 w-4 items-center" accessibilityElementsHidden>
+      <View className="h-[15px] w-[15px] rotate-45 items-center justify-center rounded-full rounded-br-none bg-zred">
+        <View className="h-[5px] w-[5px] rounded-full bg-white" />
       </View>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: space(3), paddingHorizontal: space(4), paddingTop: space(2), paddingBottom: space(3) },
-  placeLabel: { fontSize: 18, fontWeight: '800', color: colors.ink, flexShrink: 1 },
-  caret: { fontSize: 16, color: colors.ink, marginTop: -6 },
-  placeSub: { fontSize: 13, color: colors.muted, marginTop: 2, marginLeft: 22 },
-  avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: '#E9EEF9', alignItems: 'center', justifyContent: 'center' },
-  avatarText: { fontWeight: '800', fontSize: 17, color: '#3E4A9E' },
-  searchWrap: { paddingHorizontal: space(4), paddingVertical: space(2), backgroundColor: colors.surface },
-  banner: { margin: space(4), marginBottom: 0, padding: space(5), borderRadius: radius.xl, backgroundColor: colors.chilli, flexDirection: 'row', alignItems: 'center', overflow: 'hidden' },
-  bannerKicker: { color: '#FFD9D5', fontSize: 11, fontWeight: '800', letterSpacing: 1.2 },
-  bannerTitle: { color: '#fff', fontSize: 22, lineHeight: 27, fontWeight: '800', marginTop: 6 },
-  bannerSub: { color: '#FFE7E4', fontSize: 13, marginTop: 8, fontWeight: '600' },
-  bannerPlate: { width: 92, height: 92, borderRadius: 46, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center', marginRight: -30 },
-  bannerPlateIn: { width: 58, height: 58, borderRadius: 29, backgroundColor: '#fff', borderWidth: 6, borderColor: '#F7B9B3' },
-  mealItem: { alignItems: 'center', width: 80 },
-  mealRing: { padding: 3, borderRadius: 44, borderWidth: 2.5 },
-  mealCircle: { width: 70, height: 70, borderRadius: 35 },
-  mealName: { marginTop: 6, fontSize: 14, fontWeight: '600', color: colors.muted },
-  mealTime: { fontSize: 11.5, color: colors.muted, fontWeight: '600', marginTop: 1 },
-  card: { borderRadius: radius.xl, backgroundColor: colors.surface, padding: space(2.5), ...shadow },
-  heartPos: { position: 'absolute', top: 10, right: 10 },
-  sheetBack: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
-  sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: space(5), paddingBottom: space(10) },
-  grab: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, marginBottom: space(4) },
-  sortRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: space(3.5), borderBottomWidth: 1, borderBottomColor: colors.sunk },
-  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
-  radioIn: { width: 11, height: 11, borderRadius: 6, backgroundColor: colors.chilli },
-  cardImg: { width: '100%', aspectRatio: 16 / 9, borderRadius: radius.lg },
-  imgShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 56, backgroundColor: 'rgba(0,0,0,0.2)', borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg },
-  ribbon: { position: 'absolute', left: 0, bottom: 12 },
-  planCard: { flexDirection: 'row', alignItems: 'center', gap: space(3), marginHorizontal: space(4), marginBottom: space(4), padding: space(3), borderRadius: radius.lg, backgroundColor: colors.surface, ...shadow },
-  planIcon: { width: 44, height: 44, borderRadius: 12, backgroundColor: colors.offerBlue, alignItems: 'center', justifyContent: 'center', borderRightWidth: 8, borderRightColor: colors.offerGold },
-  imgMark: { position: 'absolute', top: 12, left: 12 },
-  imgOffer: { position: 'absolute', left: 12, bottom: 12, color: '#fff', fontWeight: '800', fontSize: 14 },
-  cardBody: { paddingHorizontal: space(1.5), paddingTop: space(3), paddingBottom: space(1) },
-  cardRow: { flexDirection: 'row', alignItems: 'center', gap: space(3) },
-  cardName: { fontSize: 17, fontWeight: '800', color: colors.ink, letterSpacing: -0.3, flexShrink: 1 },
-  cardPrice: { fontSize: 15, fontWeight: '700', color: colors.ink },
-  was: { color: colors.faint, fontWeight: '400', textDecorationLine: 'line-through' },
-  cardFoot: { flexDirection: 'row', alignItems: 'center', gap: space(3), marginTop: space(3), paddingTop: space(3), borderTopWidth: 1, borderStyle: 'dashed', borderTopColor: colors.line },
-  floatWrap: { position: 'absolute', left: space(4), right: space(4), bottom: space(3) },
-  liveDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#7CF0A0' },
-  float: { minHeight: 60, borderRadius: radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space(4), gap: space(3), ...shadow },
-  floatSmall: { color: 'rgba(255,255,255,0.88)', fontSize: 12.5, fontWeight: '600' },
-  floatBig: { color: '#fff', fontSize: 16, fontWeight: '800' },
-});

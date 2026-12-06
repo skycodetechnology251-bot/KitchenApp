@@ -3,7 +3,6 @@ import { Alert, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../api';
 import { usePlace } from '../state';
-import { space, type } from '../theme';
 import { Button, Card, Empty, ErrorNote, Loading, Pill, Row, Screen } from '../ui';
 import { FadeIn } from '../motion';
 
@@ -36,22 +35,24 @@ export default function AddressesScreen({ navigation }) {
     <Screen edges={['bottom']}>
       <ErrorNote message={error} onRetry={load} />
       {list && list.length === 0 ? <Empty title="Where do you eat?" body="Save home and office — ordering takes seconds after that." /> : null}
-      <View style={{ gap: space(3) }}>
+      <View className="gap-3">
         {(list || []).map((a, ai) => (
-          <FadeIn key={a.id} index={ai}><Card style={{ gap: space(2) }}>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <Text style={type.h2}>{a.label}</Text>
-              {a.branch ? <Pill tone="ok">{a.branch.name}</Pill> : <Pill tone="bad">No kitchen delivers here</Pill>}
-            </Row>
-            <Text style={type.small}>{a.text}</Text>
-            <Row>
-              <Button small kind="outline" title="Edit" onPress={() => navigation.navigate('AddressForm', { address: a })} />
-              <Button small kind="ghost" title="Remove" onPress={() => remove(a)} />
-            </Row>
-          </Card></FadeIn>
+          <FadeIn key={a.id} index={ai}>
+            <Card className="gap-2">
+              <Row className="justify-between">
+                <Text className="text-h2 text-ink">{a.label}</Text>
+                {a.branch ? <Pill tone="ok">{a.branch.name}</Pill> : <Pill tone="bad">No kitchen delivers here</Pill>}
+              </Row>
+              <Text className="text-small text-slate">{a.text}</Text>
+              <Row className="border-t border-dashed border-line pt-3">
+                <Button small kind="outline" title="Edit" onPress={() => navigation.navigate('AddressForm', { address: a })} />
+                <Button small kind="ghost" title="Remove" onPress={() => remove(a)} />
+              </Row>
+            </Card>
+          </FadeIn>
         ))}
       </View>
-      <Button title="+ Add an address" onPress={() => navigation.navigate('AddressForm')} style={{ marginTop: space(5) }} />
+      <Button title="+ Add an address" onPress={() => navigation.navigate('AddressForm')} className="mt-5" />
     </Screen>
   );
 }

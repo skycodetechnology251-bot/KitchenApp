@@ -1,10 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Linking, Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { api } from '../api';
 import { dayLabel, money } from '../format';
 import { useAuth } from '../state';
-import { colors, radius, shadow, space, type } from '../theme';
+import { colors, shadow } from '../theme';
 import { Button, Divider, ErrorNote, Loading, Pill, Row } from '../ui';
 import { Bump, Celebrate, FadeIn, GrowBar, Pulse } from '../motion';
 
@@ -56,8 +56,8 @@ export default function OrderScreen({ route, navigation }) {
 
   if (!order) {
     return (
-      <SafeAreaView style={{ flex: 1, backgroundColor: colors.paper }}>
-        {error ? <View style={{ padding: space(4) }}><ErrorNote message={error} onRetry={load} /></View> : <Loading />}
+      <SafeAreaView className="flex-1 bg-canvas">
+        {error ? <View className="p-4"><ErrorNote message={error} onRetry={load} /></View> : <Loading />}
       </SafeAreaView>
     );
   }
@@ -69,99 +69,99 @@ export default function OrderScreen({ route, navigation }) {
   const headerBg = cancelled ? colors.muted : colors.emerald;
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.paper }}>
-      <ScrollView contentContainerStyle={{ paddingBottom: space(10) }}>
+    <View className="flex-1 bg-canvas">
+      <ScrollView contentContainerClassName="pb-10">
         <SafeAreaView edges={['top']} style={{ backgroundColor: headerBg }}>
-          <View style={styles.header}>
-            <Row style={{ justifyContent: 'space-between' }}>
+          <View className="gap-1 px-4 pb-6 pt-2">
+            <Row className="justify-between">
               <Pressable onPress={() => (justPlaced ? navigation.navigate('Tabs', { screen: 'Today' }) : navigation.goBack())} hitSlop={12} accessibilityRole="button" accessibilityLabel="Back">
-                <Text style={styles.back}>‹</Text>
+                <Text className="text-[32px] font-normal leading-[34px] text-white">‹</Text>
               </Pressable>
-              <Text style={styles.headerSmall}>{order.number}</Text>
-              <View style={{ width: 20 }} />
+              <Text className="text-[13.5px] font-semibold text-white/[0.85]">{order.number}</Text>
+              <View className="w-5" />
             </Row>
-            {justPlaced && !cancelled ? <View style={{ marginTop: space(4) }}><Celebrate size={64} /></View> : null}
+            {justPlaced && !cancelled ? <View className="mt-4"><Celebrate size={64} /></View> : null}
             <FadeIn key={order.status} delay={justPlaced ? 250 : 0}>
-              <Text style={styles.headline}>{headline}</Text>
-              <Text style={styles.headerSmall}>{sub}</Text>
+              <Text className="mt-3 text-[26px] font-extrabold leading-8 text-white">{headline}</Text>
+              <Text className="text-[13.5px] font-semibold text-white/[0.85]">{sub}</Text>
             </FadeIn>
             {!cancelled ? (
-              <View style={styles.slotPill}>
-                <Text style={styles.slotText}>{done ? 'Delivered' : `Arriving ${dayLabel(order.delivery_date)} · ${order.meal.slot_label}`}</Text>
+              <View className="mt-3 self-start rounded-full bg-white/20 px-3 py-1.5">
+                <Text className="text-[13px] font-bold text-white">{done ? 'Delivered' : `Arriving ${dayLabel(order.delivery_date)} · ${order.meal.slot_label}`}</Text>
               </View>
             ) : null}
             {!cancelled ? (
-              <View style={styles.steps} accessibilityLabel={`Step ${stepIndex + 1} of ${order.steps.length}`}>
+              <View className="mt-5 flex-row gap-1.5" accessibilityLabel={`Step ${stepIndex + 1} of ${order.steps.length}`}>
                 {order.steps.map((s, i) => (i === stepIndex && !done
-                  ? <Pulse key={s.key} min={0.55} style={{ flex: 1 }}><GrowBar on delay={300 + i * 120} style={[styles.stepBar, { flex: 0, width: '100%' }]} /></Pulse>
-                  : <GrowBar key={s.key} on={i <= stepIndex} delay={i * 120} style={styles.stepBar} />))}
+                  ? <Pulse key={s.key} min={0.55} style={{ flex: 1 }}><GrowBar on delay={300 + i * 120} style={{ height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.3)', width: '100%' }} /></Pulse>
+                  : <GrowBar key={s.key} on={i <= stepIndex} delay={i * 120} style={{ flex: 1, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.3)' }} />))}
               </View>
             ) : null}
           </View>
         </SafeAreaView>
 
-        <View style={{ padding: space(4), gap: space(4) }}>
+        <View className="gap-4 p-4">
           {justPlaced ? (
-            <View style={[styles.card, { flexDirection: 'row', gap: space(3), alignItems: 'center' }]}>
-              <View style={styles.tick}><Text style={{ color: '#fff', fontWeight: '900' }}>✓</Text></View>
-              <View style={{ flex: 1 }}><Text style={styles.cardTitle}>Order placed</Text><Text style={type.small}>{order.branch.name} has your order.</Text></View>
-            </View>
+            <FadeIn delay={500}><View className="flex-row items-center gap-3 rounded-lg bg-white p-4" style={shadow}>
+              <View className="h-[34px] w-[34px] items-center justify-center rounded-full bg-emerald"><Text className="font-black text-white">✓</Text></View>
+              <View className="flex-1"><Text className="text-base font-extrabold text-ink">Order placed — nice pick!</Text><Text className="text-small text-slate">{order.branch.name} has your order.</Text></View>
+            </View></FadeIn>
           ) : null}
           <ErrorNote message={error} onRetry={load} />
 
           {order.delivery_code ? (
-            <View style={styles.card}>
-              <Row style={{ justifyContent: 'space-between' }}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.cardTitle}>Delivery code</Text>
-                  <Text style={type.small}>Share with the rider at your door</Text>
+            <View className="rounded-lg bg-white p-4" style={shadow}>
+              <Row className="justify-between">
+                <View className="flex-1">
+                  <Text className="text-base font-extrabold text-ink">Delivery code</Text>
+                  <Text className="text-small text-slate">Share with the rider at your door</Text>
                 </View>
-                <Row style={{ gap: 6 }}>
-                  {order.delivery_code.split('').map((d, i) => <View key={i} style={styles.codeBox}><Text style={styles.codeDigit}>{d}</Text></View>)}
+                <Row className="gap-1.5">
+                  {order.delivery_code.split('').map((d, i) => <FadeIn key={i} index={i} distance={8}><View className="h-11 w-9 items-center justify-center rounded-sm bg-emerald-tint"><Text className="text-[22px] font-black text-emerald-dark">{d}</Text></View></FadeIn>)}
                 </Row>
               </Row>
             </View>
           ) : null}
 
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>{order.branch.name}</Text>
-            <Text style={type.small}>{order.meal.name} · {dayLabel(order.delivery_date)}</Text>
+          <View className="rounded-lg bg-white p-4" style={shadow}>
+            <Text className="text-base font-extrabold text-ink">{order.branch.name}</Text>
+            <Text className="text-small text-slate">{order.meal.name} · {dayLabel(order.delivery_date)}</Text>
             <Divider dashed />
             {order.items.map((i, k) => (
-              <View key={k} style={{ marginBottom: space(2) }}>
-                <Row style={{ justifyContent: 'space-between' }}>
-                  <Text style={[type.body, { flex: 1 }]}>{i.quantity} × {i.name}</Text>
-                  <Text style={type.body}>{money(i.line_total)}</Text>
+              <View key={k} className="mb-2">
+                <Row className="justify-between">
+                  <Text className="flex-1 text-body text-ink">{i.quantity} × {i.name}</Text>
+                  <Text className="text-body text-ink">{money(i.line_total)}</Text>
                 </Row>
                 {order.can_rate ? (
-                  <Row style={{ gap: 2, marginTop: 4 }} accessibilityLabel={`Rate ${i.name}`}>
+                  <Row className="mt-1 gap-0.5" accessibilityLabel={`Rate ${i.name}`}>
                     {[1, 2, 3, 4, 5].map((n) => (
                       <Pressable key={n} onPress={() => rate(i.dish_id, n)} hitSlop={6} accessibilityRole="radio" accessibilityState={{ checked: stars[i.dish_id] === n }} accessibilityLabel={`${n} star${n > 1 ? 's' : ''}`}>
-                        <Bump value={n <= (stars[i.dish_id] || 0)} amount={1.35}><Text style={{ fontSize: 24, color: n <= (stars[i.dish_id] || 0) ? colors.emerald : colors.line }}>★</Text></Bump>
+                        <Bump value={n <= (stars[i.dish_id] || 0)} amount={1.35}><Text className={n <= (stars[i.dish_id] || 0) ? 'text-2xl text-emerald' : 'text-2xl text-line'}>★</Text></Bump>
                       </Pressable>
                     ))}
-                    {!stars[i.dish_id] ? <Text style={[type.small, { marginLeft: 6 }]}>How was it?</Text> : <Text style={[type.small, { marginLeft: 6, color: colors.emerald }]}>Thanks!</Text>}
+                    {!stars[i.dish_id] ? <Text className="ml-1.5 text-small text-slate">How was it?</Text> : <Text className="ml-1.5 text-small font-bold text-emerald">Thanks — the kitchen will see this!</Text>}
                   </Row>
                 ) : null}
               </View>
             ))}
             <Divider dashed />
-            <Row style={{ justifyContent: 'space-between' }}><Text style={styles.cardTitle}>Total</Text><Text style={styles.cardTitle}>{money(order.total)}</Text></Row>
-            {order.wallet_used ? <Row style={{ justifyContent: 'space-between', marginTop: space(1) }}><Text style={type.small}>Paid from wallet</Text><Text style={type.small}>{money(order.wallet_used)}</Text></Row> : null}
-            {order.online_paid ? <Row style={{ justifyContent: 'space-between', marginTop: space(1) }}><Text style={type.small}>Paid online</Text><Text style={type.small}>{money(order.online_paid)}</Text></Row> : null}
+            <Row className="justify-between"><Text className="text-base font-extrabold text-ink">Total</Text><Text className="text-base font-extrabold text-ink">{money(order.total)}</Text></Row>
+            {order.wallet_used ? <Row className="mt-1 justify-between"><Text className="text-small text-slate">Paid from wallet</Text><Text className="text-small text-emerald">− {money(order.wallet_used)}</Text></Row> : null}
+            {order.online_paid ? <Row className="mt-1 justify-between"><Text className="text-small text-slate">Paid online</Text><Text className="text-small text-emerald">− {money(order.online_paid)}</Text></Row> : null}
             {order.amount_due && order.payment_status === 'pending' ? (
-              <Row style={{ justifyContent: 'space-between', marginTop: space(1) }}><Text style={type.small}>Pay at the door</Text><Text style={[type.small, { color: colors.ink, fontWeight: '800' }]}>{money(order.amount_due)}</Text></Row>
+              <Row className="mt-1 justify-between"><Text className="text-small text-slate">Pay at the door</Text><Text className="text-small font-extrabold text-ink">{money(order.amount_due)}</Text></Row>
             ) : null}
-            <View style={{ marginTop: space(3) }}>
+            <View className="mt-3">
               <Pill tone={order.payment_status === 'paid' ? 'ok' : order.payment_status === 'refunded' ? 'neutral' : 'warn'}>
                 {order.payment_status === 'paid' ? 'Paid' : order.payment_status === 'refunded' ? 'Refunded to wallet' : 'Payment due on delivery'}
               </Pill>
             </View>
           </View>
 
-          <View style={styles.card}>
-            <Text style={styles.cardTitle}>Delivery at {order.address?.label}</Text>
-            <Text style={type.small}>{order.address?.text}</Text>
+          <View className="rounded-lg bg-white p-4" style={shadow}>
+            <Text className="text-base font-extrabold text-ink">Delivery at {order.address?.label}</Text>
+            <Text className="text-small text-slate">{order.address?.text}</Text>
           </View>
 
           {order.branch.phone ? <Button kind="plain" title={`Call ${order.branch.name}`} onPress={() => Linking.openURL(`tel:${order.branch.phone.replace(/\s/g, '')}`)} /> : null}
@@ -171,19 +171,3 @@ export default function OrderScreen({ route, navigation }) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  header: { paddingHorizontal: space(4), paddingTop: space(2), paddingBottom: space(6), gap: space(1) },
-  back: { color: '#fff', fontSize: 32, lineHeight: 34, fontWeight: '400' },
-  headerSmall: { color: 'rgba(255,255,255,0.85)', fontSize: 13.5, fontWeight: '600' },
-  headline: { color: '#fff', fontSize: 26, lineHeight: 32, fontWeight: '800', marginTop: space(3) },
-  slotPill: { alignSelf: 'flex-start', marginTop: space(3), paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.18)' },
-  slotText: { color: '#fff', fontWeight: '700', fontSize: 13 },
-  steps: { flexDirection: 'row', gap: 6, marginTop: space(5) },
-  stepBar: { flex: 1, height: 5, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.3)' },
-  card: { padding: space(4), borderRadius: radius.lg, backgroundColor: colors.surface, ...shadow },
-  cardTitle: { fontSize: 16, fontWeight: '800', color: colors.ink },
-  tick: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.ok, alignItems: 'center', justifyContent: 'center' },
-  codeBox: { width: 36, height: 44, borderRadius: 8, backgroundColor: colors.okTint, alignItems: 'center', justifyContent: 'center' },
-  codeDigit: { fontSize: 22, fontWeight: '900', color: colors.okDark },
-});

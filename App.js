@@ -1,3 +1,4 @@
+import './global.css';
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
@@ -43,12 +44,13 @@ const navTheme = {
 
 // Simple drawn tab icons, so the app needs no icon font.
 function TabIcon({ name, focused }) {
-  const c = focused ? colors.chilli : colors.faint;
+  const bg = focused ? 'bg-zred' : 'bg-faint';
+  const bd = focused ? 'border-zred' : 'border-faint';
   const shapes = {
-    Today: <View style={{ width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: c, alignItems: 'center', justifyContent: 'center' }}><View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c }} /></View>,
-    Menu: <View style={{ gap: 3 }}>{[0, 1, 2].map((i) => <View key={i} style={{ width: 18, height: 2.5, borderRadius: 2, backgroundColor: c }} />)}</View>,
-    Orders: <View style={{ width: 16, height: 20, borderRadius: 3, borderWidth: 2, borderColor: c, padding: 2, gap: 2 }}><View style={{ height: 2, backgroundColor: c }} /><View style={{ height: 2, width: 6, backgroundColor: c }} /></View>,
-    Account: <View style={{ alignItems: 'center' }}><View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c }} /><View style={{ width: 16, height: 8, borderTopLeftRadius: 8, borderTopRightRadius: 8, backgroundColor: c, marginTop: 2 }} /></View>,
+    Today: <View className={`h-5 w-5 items-center justify-center rounded-full border-2 ${bd}`}><View className={`h-2 w-2 rounded-full ${bg}`} /></View>,
+    Menu: <View className="gap-[3px]">{[0, 1, 2].map((i) => <View key={i} className={`h-[2.5px] w-[18px] rounded-sm ${bg}`} />)}</View>,
+    Orders: <View className={`h-5 w-4 gap-0.5 rounded-[3px] border-2 p-0.5 ${bd}`}><View className={`h-0.5 ${bg}`} /><View className={`h-0.5 w-1.5 ${bg}`} /></View>,
+    Account: <View className="items-center"><View className={`h-[9px] w-[9px] rounded-full ${bg}`} /><View className={`mt-0.5 h-2 w-4 rounded-t-lg ${bg}`} /></View>,
   };
   return <Bump value={focused} amount={focused ? 1.22 : 1}>{shapes[name]}</Bump>;
 }
@@ -77,7 +79,7 @@ function Tabs() {
 
 function Root() {
   const { ready, customer } = useAuth();
-  if (!ready) return <View style={{ flex: 1, backgroundColor: colors.paper }}><Loading label="Setting the table…" /></View>;
+  if (!ready) return <View className="flex-1 bg-canvas"><Loading label="Setting the table…" /></View>;
 
   // Google sign-ups must add a mobile number before anything else.
   if (customer?.needs_phone) {
@@ -110,7 +112,7 @@ function Root() {
       }}
     >
       <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
-      <Stack.Screen name="Dish" component={DishScreen} options={{ headerShown: false, presentation: 'transparentModal', animation: 'slide_from_bottom', contentStyle: { backgroundColor: 'transparent' } }} />
+      <Stack.Screen name="Dish" component={DishScreen} options={{ headerShown: false, presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
       <Stack.Screen name="Basket" component={BasketScreen} options={{ title: 'Your cart', animation: 'slide_from_bottom' }} />
       <Stack.Screen name="Order" component={OrderScreen} options={{ headerShown: false, animation: 'fade_from_bottom' }} />
       <Stack.Screen name="Wallet" component={WalletScreen} options={{ title: 'Wallet' }} />
@@ -146,7 +148,7 @@ export default function App() {
     changeServer: async () => { await forgetServer(); setConnected(false); },
   }), []);
 
-  if (connected === null) return <View style={{ flex: 1, backgroundColor: colors.paper }} />;
+  if (connected === null) return <View className="flex-1 bg-canvas" />;
 
   return (
     <SafeAreaProvider>

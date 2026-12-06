@@ -1,10 +1,10 @@
 import React, { useCallback, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, ScrollView, Text, View } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../api';
 import { useAuth } from '../state';
-import { colors, radius, shadow, space, type } from '../theme';
-import { Button, Empty, ErrorNote, Loading, Row, Screen } from '../ui';
+import { shadow } from '../theme';
+import { Button, Empty, ErrorNote, Loading, Pill, Row, Screen, cx } from '../ui';
 import { Bump, FadeIn, Pressy } from '../motion';
 
 /** Meal plans: we order for the customer on the days they pick, from that day's menu. */
@@ -56,50 +56,44 @@ export default function PlansScreen({ navigation }) {
   }
 
   return (
-    <Screen edges={['bottom']} contentStyle={{ gap: space(4) }}>
+    <Screen edges={['bottom']} contentClassName="gap-4">
       <ErrorNote message={error} onRetry={load} />
-      {note ? <Text style={styles.note}>{note}</Text> : null}
+      {note ? <FadeIn key={note}><Text className="font-bold text-emerald">{note}</Text></FadeIn> : null}
       {plans.map((p, pi) => (
-        <FadeIn key={p.id} index={pi}><View style={styles.card}>
-          <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-            <View style={{ flex: 1 }}>
-              <Text style={type.h2}>{p.meal.name} · {p.days_label}</Text>
-              <Text style={type.small}>{p.plates} {p.plates === 1 ? 'plate' : 'plates'} · {p.preference === 'veg' ? 'Veg only' : 'Chef’s choice'} · {p.branch.name}</Text>
-            </View>
-            <Text style={[styles.status, p.status !== 'active' && { backgroundColor: colors.sunk, color: colors.muted }]}>{p.status === 'active' ? 'Active' : 'Paused'}</Text>
-          </Row>
-          <Text style={[type.small, { marginTop: space(1) }]}>To {p.address.label} · delivery {p.meal.slot} · change before {p.meal.cutoff}</Text>
-          {p.status === 'active' ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space(2), paddingVertical: space(3) }}>
-              {p.upcoming.map((d) => (
-                <Bump key={d.date} value={d.skipped}><Pressy disabled={!d.can_change} onPress={() => toggleDay(p, d)} accessibilityRole="button"
-                  accessibilityLabel={`${d.label}, ${d.skipped ? 'skipped' : 'planned'}. ${d.can_change ? 'Double tap to change.' : 'Past the cut-off.'}`}
-                  style={[styles.day, d.skipped && styles.dayOff, !d.can_change && { opacity: 0.55 }]}>
-                  <Text style={[styles.dayLabel, d.skipped && { color: colors.muted, textDecorationLine: 'line-through' }]}>{d.label}</Text>
-                  <Text style={type.small}>{d.skipped ? 'Skipped' : d.order_id ? 'Ordered' : 'Planned'}</Text>
-                </Pressy></Bump>
-              ))}
-            </ScrollView>
-          ) : null}
-          <Row style={styles.actions}>
-            {p.status === 'active'
-              ? <Button kind="outline" small title="Pause" onPress={() => act(p, 'pause')} style={{ flex: 1 }} />
-              : <Button small title="Resume" onPress={() => act(p, 'resume')} style={{ flex: 1 }} />}
-            <Button kind="plain" small title="End plan" onPress={() => act(p, 'end')} />
-          </Row>
-        </View></FadeIn>
+        <FadeIn key={p.id} index={pi}>
+          <View className="rounded-lg bg-white p-4" style={shadow}>
+            <Row className="items-start justify-between">
+              <View className="flex-1">
+                <Text className="text-h2 text-ink">{p.meal.name} · {p.days_label}</Text>
+                <Text className="text-small text-slate">{p.plates} {p.plates === 1 ? 'plate' : 'plates'} · {p.preference === 'veg' ? 'Veg only' : 'Chef’s choice'} · {p.branch.name}</Text>
+              </View>
+              <Pill tone={p.status === 'active' ? 'ok' : 'neutral'}>{p.status === 'active' ? 'Active' : 'Paused'}</Pill>
+            </Row>
+            <Text className="mt-1 text-small text-slate">To {p.address.label} · delivery {p.meal.slot} · change before {p.meal.cutoff}</Text>
+            {p.status === 'active' ? (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerClassName="gap-2 py-3">
+                {p.upcoming.map((d) => (
+                  <Bump key={d.date} value={d.skipped}>
+                    <Pressy disabled={!d.can_change} onPress={() => toggleDay(p, d)} accessibilityRole="button"
+                      accessibilityLabel={`${d.label}, ${d.skipped ? 'skipped' : 'planned'}. ${d.can_change ? 'Double tap to change.' : 'Past the cut-off.'}`}
+                      className={cx('rounded-md border px-3 py-2', d.skipped ? 'border-line bg-sunk' : 'border-emerald/40 bg-white', !d.can_change && 'opacity-50')}>
+                      <Text className={cx('font-extrabold', d.skipped ? 'text-slate line-through' : 'text-ink')}>{d.label}</Text>
+                      <Text className="text-small text-slate">{d.skipped ? 'Skipped' : d.order_id ? 'Ordered' : 'Planned'}</Text>
+                    </Pressy>
+                  </Bump>
+                ))}
+              </ScrollView>
+            ) : null}
+            <Row className="gap-2 border-t border-dashed border-line pt-3">
+              {p.status === 'active'
+                ? <Button kind="outline" small title="Pause" onPress={() => act(p, 'pause')} className="flex-1" />
+                : <Button small title="Resume" onPress={() => act(p, 'resume')} className="flex-1" />}
+              <Button kind="plain" small title="End plan" onPress={() => act(p, 'end')} />
+            </Row>
+          </View>
+        </FadeIn>
       ))}
       <Button kind="outline" title="+ New meal plan" onPress={() => navigation.navigate('NewPlan')} />
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  card: { padding: space(4), borderRadius: radius.lg, backgroundColor: colors.surface, ...shadow },
-  status: { overflow: 'hidden', paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, backgroundColor: colors.okTint, color: colors.emerald, fontWeight: '800', fontSize: 12 },
-  day: { paddingHorizontal: space(3), paddingVertical: space(2), borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(38,126,62,0.35)', backgroundColor: colors.surface },
-  dayOff: { borderColor: colors.line, backgroundColor: colors.sunk },
-  dayLabel: { fontWeight: '800', color: colors.ink },
-  actions: { gap: space(2), paddingTop: space(3), borderTopWidth: 1, borderStyle: 'dashed', borderTopColor: colors.line },
-  note: { color: colors.emerald, fontWeight: '700' },
-});
