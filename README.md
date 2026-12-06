@@ -53,12 +53,30 @@ npx expo start
 
 Set your computer's LAN address in `app.json` → `expo.extra.apiUrl` (for example `http://192.168.1.10:8000/api/v1`), then scan the QR code with Expo Go. Demo login: `9876543210`; the test code shows on screen.
 
+## Styling: Tailwind CSS (NativeWind)
+
+Every screen is styled with Tailwind classes, exactly like the website:
+
+```jsx
+<View className="rounded-lg bg-white p-4">
+  <Text className="text-h2 text-ink">South Indian meals</Text>
+  <Text className="text-small text-slate">720 kcal · High protein</Text>
+</View>
+```
+
+- Tokens: `zred` (actions, selection, urgency), `emerald` (ratings, veg, confirmations), `offer-blue` / `offer-gold` (offers),
+  `ink` / `slate` / `faint` text, `canvas` page grey, `line` borders. Type sizes: `text-display`, `text-title`, `text-h2`, `text-body`, `text-small`.
+- Set up in `tailwind.config.js`, `global.css`, `babel.config.js` and `metro.config.js` (NativeWind v4, Tailwind v3).
+- Shared components take `className` too, and later classes win: `<Card className="bg-zred p-5">`.
+
 ## Where things live
 
 | What | File |
 |---|---|
-| Colours, type, spacing | `src/theme.js` |
-| Buttons, ADD button, chips, search bar | `src/ui.js` |
+| Tailwind tokens (colours, type sizes, radii) — same names as the website | `tailwind.config.js` |
+| Buttons, ADD button, chips, search bar, cards | `src/ui.js` |
+| Animations (rise-in lists, springy presses, pops, slide-up bars, skeletons) | `src/motion.js` |
+| Colours for places Tailwind can't reach (navigation bar, switches) | `src/theme.js` |
 | Screens | `src/screens/` |
 | Login banner (set in Admin → Banners) | `src/LoginBanner.js`, default picture `assets/login-banner.png` |
 | Basket, login and location state | `src/state.js` |
