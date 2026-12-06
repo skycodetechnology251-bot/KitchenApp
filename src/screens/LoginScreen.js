@@ -15,7 +15,7 @@ const DEFAULT_BANNER = {
   title: 'Home-style meals',
   subtitle: 'From the kitchen down the road',
   image_source: require('../../assets/login-banner.png'),
-  bg_color: '#E03C31',
+  bg_color: '#E23744',
   text_color: '#FFFFFF',
 };
 

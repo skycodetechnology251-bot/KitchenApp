@@ -76,6 +76,25 @@ export function PlaceProvider({ children }) {
 
 export const usePlace = () => useContext(PlaceCtx);
 
+/* ---------------- Favourites (saved on this phone) ---------------- */
+
+const FavCtx = createContext({ favs: new Set(), toggleFav: () => {} });
+
+export function FavProvider({ children }) {
+  const [favs, setFavs] = useState(new Set());
+  useEffect(() => { store.get('favs', []).then((f) => setFavs(new Set(f || []))); }, []);
+  const toggleFav = useCallback((dishId) => setFavs((s) => {
+    const n = new Set(s);
+    if (n.has(dishId)) n.delete(dishId); else n.add(dishId);
+    store.set('favs', [...n]);
+    return n;
+  }), []);
+  const value = useMemo(() => ({ favs, toggleFav }), [favs, toggleFav]);
+  return <FavCtx.Provider value={value}>{children}</FavCtx.Provider>;
+}
+
+export const useFavs = () => useContext(FavCtx);
+
 /* ---------------- Basket: one meal, one day, one kitchen ---------------- */
 
 const BasketCtx = createContext(null);

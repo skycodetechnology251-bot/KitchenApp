@@ -1,15 +1,24 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from '@react-navigation/native';
 import { api } from '../api';
 import { addDays, isoDate, money, timeLeft } from '../format';
-import { useAuth, useBasket, usePlace } from '../state';
+import { useAuth, useBasket, useFavs, usePlace } from '../state';
 import { colors, mealColor, radius, shadow, space, type } from '../theme';
-import { AddButton, Button, Chip, DishImage, Empty, ErrorNote, FoodMark, OfferRibbon, Pill, RatingPill, Row, SearchBar, SectionTitle } from '../ui';
+import { AddButton, Button, Chip, HeartButton, DishImage, Empty, ErrorNote, FoodMark, OfferRibbon, Pill, RatingPill, Row, SearchBar, SectionTitle } from '../ui';
 import { Bump, FadeIn, Pressy, Pulse, SlideUp } from '../motion';
 
+const SORTS = [
+  ['relevance', 'Relevance', null],
+  ['rating', 'Rating: high to low', (a, b) => (b.dish.rating ?? 0) - (a.dish.rating ?? 0)],
+  ['price_asc', 'Price: low to high', (a, b) => a.price - b.price],
+  ['price_desc', 'Price: high to low', (a, b) => b.price - a.price],
+  ['protein', 'Protein: high to low', (a, b) => (b.dish.nutrition.protein_g || 0) - (a.dish.nutrition.protein_g || 0)],
+];
+
 const FILTERS = [
+  { key: 'fav', label: '♥ Favourites', test: (i, favs) => favs.has(i.dish.id) },
   { key: 'veg', label: 'Pure Veg', test: (i) => i.dish.food_type === 'veg' },
   { key: 'rated', label: 'Rating 4.0+', test: (i) => (i.dish.rating ?? 0) >= 4 },
   { key: 'offers', label: 'Offers', test: (i) => !!i.was_price },
@@ -26,6 +35,9 @@ export default function TodayScreen({ navigation }) {
   const [active, setActive] = useState(null);
   const [mealId, setMealId] = useState(null);
   const [filters, setFilters] = useState([]);
+  const [sort, setSort] = useState('relevance');
+  const [sortOpen, setSortOpen] = useState(false);
+  const { favs, toggleFav } = useFavs();
   const [error, setError] = useState(null);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -56,7 +68,9 @@ export default function TodayScreen({ navigation }) {
   const current = useMemo(() => meals.find((m) => m.meal.id === mealId)
     || meals.find((m) => m.meal.is_open && m.items.length) || meals[0], [meals, mealId]);
 
-  const items = (current?.items || []).filter((i) => filters.every((k) => FILTERS.find((f) => f.key === k).test(i)));
+  const sorter = SORTS.find(([k]) => k === sort)[2];
+  const filtered = (current?.items || []).filter((i) => filters.every((k) => FILTERS.find((f) => f.key === k).test(i, favs)));
+  const items = sorter ? [...filtered].sort(sorter) : filtered;
   const ctx = current && place ? { branchId: place.branch.id, mealId: current.meal.id, mealName: current.meal.name, mealSlug: current.meal.slug, date: menu.date } : null;
   const isTomorrow = menu && menu.date !== isoDate();
   const left = current ? timeLeft(current.meal.cutoff_at) : null;
@@ -128,6 +142,7 @@ export default function TodayScreen({ navigation }) {
 
             {/* Filters */}
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space(4), gap: space(2), paddingVertical: space(4) }}>
+              <Chip label={sort === 'relevance' ? 'Sort ⌄' : `${SORTS.find(([k]) => k === sort)[1].split(':')[0]} ⌄`} on={sort !== 'relevance'} onPress={() => setSortOpen(true)} />
               {FILTERS.map((f) => (
                 <Chip key={f.key} label={f.label} on={filters.includes(f.key)} onPress={() => toggle(f.key)}
                   left={f.key === 'veg' ? <FoodMark type="veg" size={12} /> : null} />
@@ -154,7 +169,7 @@ export default function TodayScreen({ navigation }) {
             <View style={{ paddingHorizontal: space(4), gap: space(5) }}>
               {items.length === 0 ? <Text style={[type.small, { textAlign: 'center', paddingVertical: space(6) }]}>Nothing matches those filters — loosen one and the menu comes back.</Text> : null}
               {items.map((item, i) => (
-                <FadeIn key={`${current.meal.id}-${item.menu_item_id}`} index={i}><DishCard item={item} closed={!current.meal.is_open} slot={current.meal.slot_label}
+                <FadeIn key={`${current.meal.id}-${item.menu_item_id}`} index={i}><DishCard fav={favs.has(item.dish.id)} onFav={() => toggleFav(item.dish.id)} item={item} closed={!current.meal.is_open} slot={current.meal.slot_label}
                   qty={qtyOf(ctx, item.menu_item_id)}
                   onOpen={() => navigation.navigate('Dish', { item, ctx, closed: !current.meal.is_open })}
                   onQty={(q) => setQty(ctx, { menuItemId: item.menu_item_id, name: item.dish.name, price: item.price, slug: item.dish.slug, foodType: item.dish.food_type, portionsLeft: item.portions_left }, q)} /></FadeIn>
@@ -166,6 +181,21 @@ export default function TodayScreen({ navigation }) {
           </>
         )}
       </ScrollView>
+
+      {/* Sort sheet */}
+      <Modal visible={sortOpen} transparent animationType="fade" onRequestClose={() => setSortOpen(false)}>
+        <Pressable style={styles.sheetBack} onPress={() => setSortOpen(false)} accessibilityLabel="Close" />
+        <SlideUp style={styles.sheet}>
+          <View style={styles.grab} />
+          <Text style={[type.title, { marginBottom: space(2) }]}>Sort by</Text>
+          {SORTS.map(([k, l]) => (
+            <Pressy key={k} onPress={() => { setSort(k); setSortOpen(false); }} accessibilityRole="radio" accessibilityState={{ selected: sort === k }} style={styles.sortRow}>
+              <Text style={[type.body, sort === k && { fontWeight: '800' }]}>{l}</Text>
+              <View style={[styles.radio, sort === k && { borderColor: colors.chilli }]}>{sort === k ? <View style={styles.radioIn} /> : null}</View>
+            </Pressy>
+          ))}
+        </SlideUp>
+      </Modal>
 
       {/* Floating cart / live-order bar */}
       {count ? (
@@ -198,7 +228,7 @@ export default function TodayScreen({ navigation }) {
  * Scan order: 1) the photo, 2) bold name + green rating, 3) muted practical details.
  * Offers wear the blue→gold ribbon so they never compete with the red ADD.
  */
-function DishCard({ item, qty, onQty, onOpen, closed, slot }) {
+function DishCard({ item, qty, onQty, onOpen, closed, slot, fav, onFav }) {
   const d = item.dish;
   const off = item.was_price ? Math.round(item.was_price - item.price) : 0;
   return (
@@ -206,6 +236,7 @@ function DishCard({ item, qty, onQty, onOpen, closed, slot }) {
       <View>
         <DishImage uri={d.photo_url} name={d.name} style={styles.cardImg} />
         <View style={styles.imgShade} />
+        <HeartButton on={fav} onPress={onFav} label={d.name} style={styles.heartPos} />
         {off ? <OfferRibbon amount={off} style={styles.ribbon} />
           : item.sold_out ? <Text style={styles.imgOffer}>All gone for today</Text>
           : item.portions_left <= 5 ? <Text style={styles.imgOffer}>Only {item.portions_left} left — hurry!</Text> : null}
@@ -259,8 +290,15 @@ const styles = StyleSheet.create({
   mealRing: { padding: 3, borderRadius: 44, borderWidth: 2.5 },
   mealCircle: { width: 70, height: 70, borderRadius: 35 },
   mealName: { marginTop: 6, fontSize: 14, fontWeight: '600', color: colors.muted },
-  mealTime: { fontSize: 11.5, color: colors.ok, fontWeight: '600', marginTop: 1 },
+  mealTime: { fontSize: 11.5, color: colors.muted, fontWeight: '600', marginTop: 1 },
   card: { borderRadius: radius.xl, backgroundColor: colors.surface, padding: space(2.5), ...shadow },
+  heartPos: { position: 'absolute', top: 10, right: 10 },
+  sheetBack: { flex: 1, backgroundColor: 'rgba(0,0,0,0.4)' },
+  sheet: { backgroundColor: colors.surface, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: space(5), paddingBottom: space(10) },
+  grab: { alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: colors.line, marginBottom: space(4) },
+  sortRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: space(3.5), borderBottomWidth: 1, borderBottomColor: colors.sunk },
+  radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.line, alignItems: 'center', justifyContent: 'center' },
+  radioIn: { width: 11, height: 11, borderRadius: 6, backgroundColor: colors.chilli },
   cardImg: { width: '100%', aspectRatio: 16 / 9, borderRadius: radius.lg },
   imgShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 56, backgroundColor: 'rgba(0,0,0,0.2)', borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg },
   ribbon: { position: 'absolute', left: 0, bottom: 12 },

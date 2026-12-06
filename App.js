@@ -6,7 +6,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 
-import { AuthProvider, BasketProvider, PlaceProvider, useAuth, useBasket } from './src/state';
+import { AuthProvider, BasketProvider, PlaceProvider, useAuth, useBasket, FavProvider } from './src/state';
 import { colors } from './src/theme';
 import { Loading } from './src/ui';
 import { Bump } from './src/motion';
@@ -154,12 +154,12 @@ export default function App() {
         <ServerContext.Provider value={server}>
           <AuthProvider key={session}>
             <PlaceProvider>
-              <BasketProvider>
+              <BasketProvider><FavProvider>
                 <NavigationContainer theme={navTheme}>
                   <StatusBar style="dark" />
                   <Root />
                 </NavigationContainer>
-              </BasketProvider>
+              </FavProvider></BasketProvider>
             </PlaceProvider>
           </AuthProvider>
         </ServerContext.Provider>

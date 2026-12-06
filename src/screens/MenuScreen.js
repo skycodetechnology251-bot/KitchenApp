@@ -6,6 +6,7 @@ import { api } from '../api';
 import { addDays, dayLabel, isoDate, money, shortDay, timeLeft } from '../format';
 import { useBasket, usePlace } from '../state';
 import { colors, mealColor, radius, shadow, space, type } from '../theme';
+import { FadeIn, Bump } from '../motion';
 import { AddButton, Button, Chip, DishImage, Empty, ErrorNote, FoodMark, Loading, OfferRibbon, Pill, RatingPill, Row } from '../ui';
 
 const DAYS_AHEAD = 7;
@@ -151,10 +152,10 @@ export default function MenuScreen({ navigation, route }) {
           ListEmptyComponent={<Text style={[type.small, { textAlign: 'center', padding: space(8) }]}>
             {q || veg || nonVeg ? 'No dishes match your search or filter.' : 'The kitchen has not put this meal on the menu for this day yet.'}
           </Text>}
-          renderItem={({ item }) => (
-            <DishRow item={item} closed={closed} qty={qtyOf(ctx, item.menu_item_id)}
+          renderItem={({ item, index }) => (
+            <FadeIn index={index}><DishRow item={item} closed={closed} qty={qtyOf(ctx, item.menu_item_id)}
               onOpen={() => navigation.navigate('Dish', { item, ctx, closed })}
-              onQty={(qq) => setQty(ctx, { menuItemId: item.menu_item_id, name: item.dish.name, price: item.price, slug: item.dish.slug, foodType: item.dish.food_type, portionsLeft: item.portions_left }, qq)} />
+              onQty={(qq) => setQty(ctx, { menuItemId: item.menu_item_id, name: item.dish.name, price: item.price, slug: item.dish.slug, foodType: item.dish.food_type, portionsLeft: item.portions_left }, qq)} /></FadeIn>
           )}
         />
       )}

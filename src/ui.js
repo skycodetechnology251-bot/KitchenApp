@@ -226,6 +226,16 @@ export function AddButton({ value, onChange, max = 20, label, disabled }) {
   );
 }
 
+/** Heart on a dish photo: saves it to favourites. Pops when tapped. */
+export function HeartButton({ on, onPress, label, style }) {
+  return (
+    <Pressy scaleTo={0.85} onPress={onPress} hitSlop={8} accessibilityRole="button" accessibilityState={{ selected: !!on }}
+      accessibilityLabel={on ? `Remove ${label} from favourites` : `Save ${label} to favourites`} style={[styles.heart, style]}>
+      <Bump value={on} amount={1.4}><Text style={{ fontSize: 17, color: on ? colors.chilli : '#fff', marginTop: 1 }}>{on ? '♥' : '♡'}</Text></Bump>
+    </Pressy>
+  );
+}
+
 /** Green rating pill (4.3 ★), or "New" until a dish has a few ratings. */
 export function RatingPill({ dish, large }) {
   if (dish?.rating == null) {
@@ -317,6 +327,7 @@ export function BottomBar({ children }) {
 }
 
 const styles = StyleSheet.create({
+  heart: { width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(0,0,0,0.28)', alignItems: 'center', justifyContent: 'center' },
   ratePill: { backgroundColor: colors.emerald, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
   rateText: { color: '#fff', fontWeight: '800', fontSize: 12 },
   newPill: { backgroundColor: colors.paper, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, borderWidth: 1, borderColor: colors.line },

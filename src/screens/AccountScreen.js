@@ -5,6 +5,7 @@ import { money } from '../format';
 import { useAuth, usePlace } from '../state';
 import { colors, radius, space, type } from '../theme';
 import { Button, Card, Empty, Screen } from '../ui';
+import { CountUp, FadeIn } from '../motion';
 import { serverHost } from '../config';
 import { useServer } from '../serverContext';
 
@@ -44,7 +45,7 @@ export default function AccountScreen({ navigation }) {
 
       <Card onPress={() => navigation.navigate('Wallet')} style={styles.wallet} accessibilityLabel="Wallet">
         <Text style={[type.label, { color: '#F6D9CC' }]}>Wallet</Text>
-        <Text style={styles.balance}>{money(customer?.wallet_balance)}</Text>
+        <CountUp style={styles.balance} value={Math.round(Number(customer?.wallet_balance || 0))} format={money} />
         <Text style={{ color: '#F6D9CC' }}>Used first when you order · See history →</Text>
       </Card>
 

@@ -2,9 +2,10 @@ import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { money } from '../format';
-import { useBasket } from '../state';
+import { useBasket, useFavs } from '../state';
 import { colors, radius, space, type } from '../theme';
-import { Button, DishImage, FoodMark, Pill, Row, Stepper } from '../ui';
+import { Button, DishImage, FoodMark, HeartButton, OfferRibbon, Pill, RatingPill, Row, Stepper } from '../ui';
+import { FadeIn } from '../motion';
 
 const ALLERGEN_LABELS = {
   milk: 'Milk', gluten: 'Gluten', peanut: 'Peanut', tree_nuts: 'Tree nuts', sesame: 'Sesame', soy: 'Soy',
@@ -15,6 +16,8 @@ const ALLERGEN_LABELS = {
 export default function DishScreen({ route, navigation }) {
   const { item, ctx, closed } = route.params;
   const { setQty, qtyOf } = useBasket();
+  const { favs, toggleFav } = useFavs();
+  const off = item.was_price ? Math.round(item.was_price - item.price) : 0;
   const d = item.dish;
   const n = d.nutrition;
   const inCart = qtyOf(ctx, item.menu_item_id);
@@ -36,13 +39,25 @@ export default function DishScreen({ route, navigation }) {
       </Pressable>
       <View style={styles.sheet}>
         <ScrollView contentContainerStyle={{ padding: space(4) }} bounces={false}>
-          <DishImage uri={d.photo_url} name={d.name} style={styles.photo} />
+          <View>
+            <DishImage uri={d.photo_url} name={d.name} style={styles.photo} />
+            <HeartButton on={favs.has(d.id)} onPress={() => toggleFav(d.id)} label={d.name} style={{ position: 'absolute', top: 10, right: 10 }} />
+            {off ? <OfferRibbon amount={off} style={{ position: 'absolute', left: 0, bottom: 12 }} /> : null}
+          </View>
           <Row style={{ marginTop: space(4), gap: 6 }}>
             <FoodMark type={d.food_type} />
             {item.portions_left <= 5 && !item.sold_out ? <Pill tone="warn">Only {item.portions_left} left</Pill> : null}
           </Row>
-          <Text style={[type.display, { marginTop: space(2) }]}>{d.name}</Text>
-          <Text style={styles.price}>{money(item.price)}</Text>
+          <FadeIn>
+          <Row style={{ marginTop: space(2), justifyContent: 'space-between', alignItems: 'flex-start' }}>
+            <Text style={[type.display, { flex: 1 }]}>{d.name}</Text>
+            <View style={{ alignItems: 'flex-end', marginTop: 4 }}>
+              <RatingPill dish={d} large />
+              {d.rating != null ? <Text style={[type.small, { marginTop: 2 }]}>{d.rating_count} ratings</Text> : null}
+            </View>
+          </Row>
+          <Text style={styles.price}>{item.was_price ? <Text style={{ color: colors.faint, textDecorationLine: 'line-through', fontWeight: '600', fontSize: 15 }}>{money(item.was_price)}  </Text> : null}{money(item.price)}</Text>
+          </FadeIn>
           {d.description ? <Text style={[type.body, { color: colors.muted, marginTop: space(2) }]}>{d.description}</Text> : null}
 
           {n.calories || macros.length ? (

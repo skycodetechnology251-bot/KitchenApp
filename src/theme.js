@@ -20,9 +20,9 @@ export const colors = {
   offerBlue: '#2B5BD7',  // offer ribbons (with gold)
   offerGold: '#E8B31A',
 
-  go: '#1F8A4C',        // Create account / Save (green confirm buttons)
-  goDark: '#18703D',
-  goTint: '#E6F4EC',
+  go: '#E23744',        // primary actions are red everywhere (Create account, Save, Connect)
+  goDark: '#C81E2D',
+  goTint: '#FDEEEF',
 
   ok: '#267E3E',
   okTint: '#E6F2E9',

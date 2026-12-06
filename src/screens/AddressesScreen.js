@@ -5,6 +5,7 @@ import { api } from '../api';
 import { usePlace } from '../state';
 import { space, type } from '../theme';
 import { Button, Card, Empty, ErrorNote, Loading, Pill, Row, Screen } from '../ui';
+import { FadeIn } from '../motion';
 
 export default function AddressesScreen({ navigation }) {
   const { place, setPlace } = usePlace();
@@ -36,8 +37,8 @@ export default function AddressesScreen({ navigation }) {
       <ErrorNote message={error} onRetry={load} />
       {list && list.length === 0 ? <Empty title="Where do you eat?" body="Save home and office — ordering takes seconds after that." /> : null}
       <View style={{ gap: space(3) }}>
-        {(list || []).map((a) => (
-          <Card key={a.id} style={{ gap: space(2) }}>
+        {(list || []).map((a, ai) => (
+          <FadeIn key={a.id} index={ai}><Card style={{ gap: space(2) }}>
             <Row style={{ justifyContent: 'space-between' }}>
               <Text style={type.h2}>{a.label}</Text>
               {a.branch ? <Pill tone="ok">{a.branch.name}</Pill> : <Pill tone="bad">No kitchen delivers here</Pill>}
@@ -47,7 +48,7 @@ export default function AddressesScreen({ navigation }) {
               <Button small kind="outline" title="Edit" onPress={() => navigation.navigate('AddressForm', { address: a })} />
               <Button small kind="ghost" title="Remove" onPress={() => remove(a)} />
             </Row>
-          </Card>
+          </Card></FadeIn>
         ))}
       </View>
       <Button title="+ Add an address" onPress={() => navigation.navigate('AddressForm')} style={{ marginTop: space(5) }} />

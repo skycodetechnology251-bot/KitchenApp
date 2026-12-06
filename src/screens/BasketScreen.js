@@ -7,6 +7,8 @@ import { colors, mealColor, radius, shadow, space, type } from '../theme';
 import { BottomBar, Button, Divider, Empty, ErrorNote, FoodMark, Row, Screen, Stepper } from '../ui';
 import { payOnline } from '../payments';
 
+import { Bump, FadeIn } from '../motion';
+
 /** Cart: items, cooking note, wallet, bill details, address, and a big Place order button. */
 export default function BasketScreen({ navigation }) {
   const { isGuest, refresh, customer } = useAuth();
@@ -119,16 +121,16 @@ export default function BasketScreen({ navigation }) {
 
         {/* Items */}
         <View style={styles.section}>
-          {lines.map((l) => (
-            <View key={l.menuItemId} style={styles.line}>
+          {lines.map((l, li) => (
+            <FadeIn key={l.menuItemId} index={li}><View style={styles.line}>
               <FoodMark type={l.foodType} size={13} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.itemName} numberOfLines={2}>{l.name}</Text>
                 <Text style={type.small}>{money(l.price)}</Text>
               </View>
               <Stepper value={l.qty} max={l.portionsLeft} label={l.name} onChange={(q) => setQty(ctxOf, l, q)} />
-              <Text style={styles.lineTotal}>{money(l.price * l.qty)}</Text>
-            </View>
+              <Bump value={l.qty} amount={1.12}><Text style={styles.lineTotal}>{money(l.price * l.qty)}</Text></Bump>
+            </View></FadeIn>
           ))}
           <Divider dashed />
           <Pressable onPress={() => navigation.navigate('Tabs', { screen: 'Menu', params: { mealId: basket.mealId, date: basket.date } })} style={styles.linkRow}>
@@ -175,7 +177,7 @@ export default function BasketScreen({ navigation }) {
               <Divider dashed />
               <Row style={{ justifyContent: 'space-between' }}>
                 <Text style={styles.toPayLabel}>To pay</Text>
-                <Text style={styles.toPay}>{money(toPay)}</Text>
+                <Bump value={toPay} amount={1.1}><Text style={styles.toPay}>{money(toPay)}</Text></Bump>
               </Row>
             </View>
 
