@@ -9,6 +9,7 @@ import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, BasketProvider, PlaceProvider, useAuth, useBasket } from './src/state';
 import { colors } from './src/theme';
 import { Loading } from './src/ui';
+import { Bump } from './src/motion';
 
 import TodayScreen from './src/screens/TodayScreen';
 import MenuScreen from './src/screens/MenuScreen';
@@ -49,7 +50,7 @@ function TabIcon({ name, focused }) {
     Orders: <View style={{ width: 16, height: 20, borderRadius: 3, borderWidth: 2, borderColor: c, padding: 2, gap: 2 }}><View style={{ height: 2, backgroundColor: c }} /><View style={{ height: 2, width: 6, backgroundColor: c }} /></View>,
     Account: <View style={{ alignItems: 'center' }}><View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: c }} /><View style={{ width: 16, height: 8, borderTopLeftRadius: 8, borderTopRightRadius: 8, backgroundColor: c, marginTop: 2 }} /></View>,
   };
-  return shapes[name];
+  return <Bump value={focused} amount={focused ? 1.22 : 1}>{shapes[name]}</Bump>;
 }
 
 function Tabs() {
@@ -63,6 +64,7 @@ function Tabs() {
         tabBarLabelStyle: { fontSize: 11.5, fontWeight: '700' },
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.line },
         tabBarIcon: ({ focused }) => <TabIcon name={route.name} focused={focused} />,
+        animation: 'shift',
       })}
     >
       <Tab.Screen name="Today" component={TodayScreen} options={{ title: 'Home' }} />
@@ -104,12 +106,13 @@ function Root() {
         headerTitleStyle: { fontWeight: '700' },
         headerBackButtonDisplayMode: 'minimal',
         contentStyle: { backgroundColor: colors.paper },
+        animation: 'slide_from_right',
       }}
     >
       <Stack.Screen name="Tabs" component={Tabs} options={{ headerShown: false }} />
       <Stack.Screen name="Dish" component={DishScreen} options={{ headerShown: false, presentation: 'transparentModal', animation: 'slide_from_bottom', contentStyle: { backgroundColor: 'transparent' } }} />
-      <Stack.Screen name="Basket" component={BasketScreen} options={{ title: 'Your cart' }} />
-      <Stack.Screen name="Order" component={OrderScreen} options={{ headerShown: false }} />
+      <Stack.Screen name="Basket" component={BasketScreen} options={{ title: 'Your cart', animation: 'slide_from_bottom' }} />
+      <Stack.Screen name="Order" component={OrderScreen} options={{ headerShown: false, animation: 'fade_from_bottom' }} />
       <Stack.Screen name="Wallet" component={WalletScreen} options={{ title: 'Wallet' }} />
       <Stack.Screen name="Plans" component={PlansScreen} options={{ title: 'Meal plans' }} />
       <Stack.Screen name="NewPlan" component={NewPlanScreen} options={{ title: 'Start a meal plan' }} />

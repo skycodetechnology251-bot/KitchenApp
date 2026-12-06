@@ -5,6 +5,7 @@ import { api } from '../api';
 import { useAuth } from '../state';
 import { colors, radius, shadow, space, type } from '../theme';
 import { Button, Empty, ErrorNote, Loading, Row, Screen } from '../ui';
+import { Bump, FadeIn, Pressy } from '../motion';
 
 /** Meal plans: we order for the customer on the days they pick, from that day's menu. */
 export default function PlansScreen({ navigation }) {
@@ -58,8 +59,8 @@ export default function PlansScreen({ navigation }) {
     <Screen edges={['bottom']} contentStyle={{ gap: space(4) }}>
       <ErrorNote message={error} onRetry={load} />
       {note ? <Text style={styles.note}>{note}</Text> : null}
-      {plans.map((p) => (
-        <View key={p.id} style={styles.card}>
+      {plans.map((p, pi) => (
+        <FadeIn key={p.id} index={pi}><View style={styles.card}>
           <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <View style={{ flex: 1 }}>
               <Text style={type.h2}>{p.meal.name} · {p.days_label}</Text>
@@ -71,12 +72,12 @@ export default function PlansScreen({ navigation }) {
           {p.status === 'active' ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space(2), paddingVertical: space(3) }}>
               {p.upcoming.map((d) => (
-                <Pressable key={d.date} disabled={!d.can_change} onPress={() => toggleDay(p, d)} accessibilityRole="button"
+                <Bump key={d.date} value={d.skipped}><Pressy disabled={!d.can_change} onPress={() => toggleDay(p, d)} accessibilityRole="button"
                   accessibilityLabel={`${d.label}, ${d.skipped ? 'skipped' : 'planned'}. ${d.can_change ? 'Double tap to change.' : 'Past the cut-off.'}`}
                   style={[styles.day, d.skipped && styles.dayOff, !d.can_change && { opacity: 0.55 }]}>
                   <Text style={[styles.dayLabel, d.skipped && { color: colors.muted, textDecorationLine: 'line-through' }]}>{d.label}</Text>
                   <Text style={type.small}>{d.skipped ? 'Skipped' : d.order_id ? 'Ordered' : 'Planned'}</Text>
-                </Pressable>
+                </Pressy></Bump>
               ))}
             </ScrollView>
           ) : null}
@@ -86,7 +87,7 @@ export default function PlansScreen({ navigation }) {
               : <Button small title="Resume" onPress={() => act(p, 'resume')} style={{ flex: 1 }} />}
             <Button kind="plain" small title="End plan" onPress={() => act(p, 'end')} />
           </Row>
-        </View>
+        </View></FadeIn>
       ))}
       <Button kind="outline" title="+ New meal plan" onPress={() => navigation.navigate('NewPlan')} />
     </Screen>

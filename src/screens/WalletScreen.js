@@ -7,6 +7,7 @@ import { payOnline } from '../payments';
 import { useAuth } from '../state';
 import { colors, radius, shadow, space, type } from '../theme';
 import { Button, Card, ErrorNote, Loading, Row, Screen } from '../ui';
+import { CountUp, FadeIn, Pressy } from '../motion';
 
 const PRESETS = [200, 500, 1000, 2000];
 
@@ -46,7 +47,7 @@ export default function WalletScreen() {
         <>
           <View style={styles.hero}>
             <Text style={styles.heroLabel}>Wallet balance</Text>
-            <Text style={styles.heroBig}>{money(data.balance)}</Text>
+            <CountUp style={styles.heroBig} value={Math.round(Number(data.balance))} format={money} />
             <Text style={styles.heroSmall}>Used first on every order and meal plan. Refunds land here instantly.</Text>
           </View>
 
@@ -55,10 +56,10 @@ export default function WalletScreen() {
               <Text style={type.h2}>Add money</Text>
               <Row style={{ gap: space(2), flexWrap: 'wrap' }}>
                 {PRESETS.map((v) => (
-                  <Pressable key={v} onPress={() => setAmount(String(v))} accessibilityRole="button" accessibilityState={{ selected: n === v }}
+                  <Pressy scaleTo={0.93} key={v} onPress={() => setAmount(String(v))} accessibilityRole="button" accessibilityState={{ selected: n === v }}
                     style={[styles.preset, n === v && styles.presetOn]}>
                     <Text style={[styles.presetText, n === v && { color: colors.chilli }]}>{money(v)}</Text>
-                  </Pressable>
+                  </Pressy>
                 ))}
               </Row>
               <View style={styles.amountBox}>
@@ -77,7 +78,7 @@ export default function WalletScreen() {
           <Card style={{ paddingVertical: space(1) }}>
             {data.transactions.length === 0 ? <Text style={[type.small, { paddingVertical: space(3) }]}>Nothing here yet — your first refund or top-up shows up here.</Text> : null}
             {data.transactions.map((t, i) => (
-              <Row key={t.id} style={{ justifyContent: 'space-between', paddingVertical: space(3), borderTopWidth: i ? 1 : 0, borderTopColor: colors.line, borderStyle: 'dashed' }}>
+              <FadeIn key={t.id} index={i}><Row style={{ justifyContent: 'space-between', paddingVertical: space(3), borderTopWidth: i ? 1 : 0, borderTopColor: colors.line, borderStyle: 'dashed' }}>
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontWeight: '700', color: colors.ink }}>{t.description}</Text>
                   <Text style={type.small}>{new Date(t.at).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}</Text>
@@ -85,7 +86,7 @@ export default function WalletScreen() {
                 <Text style={{ fontWeight: '800', color: t.type === 'credit' ? colors.ok : colors.ink }}>
                   {t.type === 'credit' ? '+' : '−'}{money(t.amount)}
                 </Text>
-              </Row>
+              </Row></FadeIn>
             ))}
           </Card>
         </>

@@ -3,6 +3,7 @@ import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, Text
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { money } from './format';
 import { colors, mealColor, radius, shadow, space, type } from './theme';
+import { Bob, Bump, Pressy, Skeleton } from './motion';
 
 export function Screen({ children, scroll = true, edges = ['top'], contentStyle, refreshControl, bg = colors.paper }) {
   return (
@@ -22,10 +23,9 @@ export function Card({ children, style, onPress, accessibilityLabel }) {
   const body = <View style={[styles.card, style]}>{children}</View>;
   if (!onPress) return body;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel}
-      style={({ pressed }) => [{ opacity: pressed ? 0.92 : 1 }]}>
+    <Pressy onPress={onPress} accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
       {body}
-    </Pressable>
+    </Pressy>
   );
 }
 
@@ -33,7 +33,7 @@ export function Button({ title, onPress, kind = 'primary', loading, disabled, st
   const k = kinds[kind];
   const off = disabled || loading;
   return (
-    <Pressable
+    <Pressy
       onPress={onPress}
       disabled={off}
       accessibilityRole="button"
@@ -49,7 +49,7 @@ export function Button({ title, onPress, kind = 'primary', loading, disabled, st
           {right ? <Text style={[styles.btnText, { color: k.fg }]}>{right}</Text> : null}
         </>
       )}
-    </Pressable>
+    </Pressy>
   );
 }
 
@@ -124,12 +124,12 @@ export function SearchBar({ value, onChangeText, placeholder, onPress, autoFocus
 /** Filter chip, outlined; filled light red when on. */
 export function Chip({ label, on, onPress, left }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!on }}
+    <Pressy scaleTo={0.94} onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!on }}
       style={[styles.chip, on && styles.chipOn]}>
       {left}
       <Text style={[styles.chipText, on && { color: colors.chilli }]}>{label}</Text>
       {on ? <Text style={{ color: colors.chilli, fontSize: 12, marginLeft: 2 }}>✕</Text> : null}
-    </Pressable>
+    </Pressy>
   );
 }
 
@@ -205,24 +205,24 @@ export function AddButton({ value, onChange, max = 20, label, disabled }) {
   }
   if (!value) {
     return (
-      <Pressable onPress={() => onChange(1)} accessibilityRole="button" accessibilityLabel={`Add ${label}`}
-        style={({ pressed }) => [styles.addBtn, pressed && { opacity: 0.85 }]}>
+      <Pressy scaleTo={0.92} onPress={() => onChange(1)} accessibilityRole="button" accessibilityLabel={`Add ${label}`}
+        style={styles.addBtn}>
         <Text style={styles.addText}>ADD</Text>
         <Text style={styles.addPlus}>+</Text>
-      </Pressable>
+      </Pressy>
     );
   }
   return (
-    <View style={[styles.addBtn, styles.addOn]} accessibilityLabel={`${value} ${label} in cart`}>
+    <Bump mount amount={1.12}><View style={[styles.addBtn, styles.addOn]} accessibilityLabel={`${value} ${label} in cart`}>
       <Pressable hitSlop={8} onPress={() => onChange(value - 1)} accessibilityRole="button" accessibilityLabel="One less" style={styles.stepBtn}>
         <Text style={styles.stepText}>−</Text>
       </Pressable>
-      <Text style={styles.stepValue}>{value}</Text>
+      <Bump value={value}><Text style={styles.stepValue}>{value}</Text></Bump>
       <Pressable hitSlop={8} onPress={() => onChange(value + 1)} disabled={value >= max} accessibilityRole="button" accessibilityLabel="One more"
         style={[styles.stepBtn, value >= max && { opacity: 0.4 }]}>
         <Text style={styles.stepText}>+</Text>
       </Pressable>
-    </View>
+    </View></Bump>
   );
 }
 
@@ -267,9 +267,17 @@ export function Stepper({ value, onChange, max = 20, label }) {
 
 export function Loading({ label = 'Peeking into the kitchen…' }) {
   return (
-    <View style={styles.center}>
-      <ActivityIndicator color={colors.chilli} size="large" />
-      <Text style={[type.small, { marginTop: space(3) }]}>{label}</Text>
+    <View style={{ flex: 1, backgroundColor: colors.paper, padding: space(4), gap: space(5) }} accessibilityLabel={label} accessibilityRole="progressbar">
+      <Text style={[type.small, { textAlign: 'center' }]}>{label}</Text>
+      {[0, 1].map((k) => (
+        <View key={k} style={{ backgroundColor: colors.surface, borderRadius: radius.lg, overflow: 'hidden' }}>
+          <Skeleton style={{ height: 170, borderRadius: 0 }} />
+          <View style={{ padding: space(4), gap: space(2) }}>
+            <Skeleton style={{ height: 16, width: '62%' }} />
+            <Skeleton style={{ height: 12, width: '40%' }} />
+          </View>
+        </View>
+      ))}
     </View>
   );
 }
@@ -277,7 +285,7 @@ export function Loading({ label = 'Peeking into the kitchen…' }) {
 export function Empty({ title, body, action }) {
   return (
     <View style={[styles.center, { paddingVertical: space(12) }]}>
-      <View style={styles.plate}><View style={styles.plateInner} /></View>
+      <Bob><View style={styles.plate}><View style={styles.plateInner} /></View></Bob>
       <Text style={[type.title, { textAlign: 'center', marginTop: space(5) }]}>{title}</Text>
       {body ? <Text style={[type.small, { textAlign: 'center', marginTop: space(2), maxWidth: 280 }]}>{body}</Text> : null}
       {action ? <View style={{ marginTop: space(5), alignSelf: 'stretch' }}>{action}</View> : null}

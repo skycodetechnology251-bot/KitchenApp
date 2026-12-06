@@ -7,6 +7,7 @@ import { dayLabel, money } from '../format';
 import { useAuth } from '../state';
 import { colors, space, type } from '../theme';
 import { Button, Card, Empty, ErrorNote, MealDot, Pill, Row, statusTone } from '../ui';
+import { FadeIn } from '../motion';
 
 export default function OrdersScreen({ navigation }) {
   const { isGuest } = useAuth();
@@ -44,8 +45,8 @@ export default function OrdersScreen({ navigation }) {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} tintColor={colors.chilli} />}
         ListHeaderComponent={<View style={{ marginBottom: space(2) }}><Text style={type.display}>Orders</Text><ErrorNote message={error} onRetry={load} /></View>}
         ListEmptyComponent={orders ? <Empty title="No orders yet — your tummy is waiting" body="Your first home-style meal is a few taps away." action={<Button title="See what’s cooking" onPress={() => navigation.navigate('Menu')} />} /> : null}
-        renderItem={({ item: o }) => (
-          <Card onPress={() => navigation.navigate('Order', { id: o.id })} accessibilityLabel={`Order ${o.number}, ${o.status_label}`} style={{ gap: space(2) }}>
+        renderItem={({ item: o, index }) => (
+          <FadeIn index={index}><Card onPress={() => navigation.navigate('Order', { id: o.id })} accessibilityLabel={`Order ${o.number}, ${o.status_label}`} style={{ gap: space(2) }}>
             <Row style={{ justifyContent: 'space-between' }}>
               <Row><MealDot slug={o.meal.slug} /><Text style={type.h2}>{o.meal.name} · {dayLabel(o.delivery_date)}</Text></Row>
             </Row>
@@ -54,7 +55,7 @@ export default function OrdersScreen({ navigation }) {
               <Pill tone={statusTone(o.status)}>{o.status_label}</Pill>
               <Text style={{ fontWeight: '800', color: colors.ink }}>{money(o.total)}</Text>
             </Row>
-          </Card>
+          </Card></FadeIn>
         )}
       />
     </SafeAreaView>

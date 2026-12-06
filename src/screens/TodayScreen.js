@@ -7,6 +7,7 @@ import { addDays, isoDate, money, timeLeft } from '../format';
 import { useAuth, useBasket, usePlace } from '../state';
 import { colors, mealColor, radius, shadow, space, type } from '../theme';
 import { AddButton, Button, Chip, DishImage, Empty, ErrorNote, FoodMark, OfferRibbon, Pill, RatingPill, Row, SearchBar, SectionTitle } from '../ui';
+import { Bump, FadeIn, Pressy, Pulse, SlideUp } from '../motion';
 
 const FILTERS = [
   { key: 'veg', label: 'Pure Veg', test: (i) => i.dish.food_type === 'veg' },
@@ -115,9 +116,9 @@ export default function TodayScreen({ navigation }) {
                 const first = mi[0]?.dish;
                 return (
                   <Pressable key={meal.id} onPress={() => setMealId(meal.id)} style={styles.mealItem} accessibilityRole="tab" accessibilityState={{ selected: on }}>
-                    <View style={[styles.mealRing, { borderColor: on ? mealColor(meal.slug) : 'transparent' }]}>
+                    <Bump value={on} amount={on ? 1.08 : 1}><View style={[styles.mealRing, { borderColor: on ? mealColor(meal.slug) : 'transparent' }]}>
                       <DishImage uri={first?.photo_url} name={first?.name || meal.name} style={styles.mealCircle} />
-                    </View>
+                    </View></Bump>
                     <Text style={[styles.mealName, on && { color: colors.ink, fontWeight: '800' }]}>{meal.name}</Text>
                     <Text style={[styles.mealTime, !meal.is_open && { color: colors.faint }]}>{meal.is_open ? `till ${meal.cutoff_label}` : 'Closed'}</Text>
                   </Pressable>
@@ -134,14 +135,14 @@ export default function TodayScreen({ navigation }) {
             </ScrollView>
 
             {/* Meal plan nudge */}
-            <Pressable onPress={() => (isGuest ? navigation.navigate('Login', { reason: 'Log in to start a meal plan.' }) : navigation.navigate('Plans'))} accessibilityRole="button" style={styles.planCard}>
+            <Pressy onPress={() => (isGuest ? navigation.navigate('Login', { reason: 'Log in to start a meal plan.' }) : navigation.navigate('Plans'))} accessibilityRole="button" style={styles.planCard}>
               <View style={styles.planIcon}><Text style={{ color: '#fff', fontSize: 18, fontWeight: '800' }}>↻</Text></View>
               <View style={{ flex: 1 }}>
                 <Text style={{ fontWeight: '800', color: colors.ink, fontSize: 15 }}>Lunch sorted, every weekday</Text>
                 <Text style={type.small}>Start a meal plan — we order for you each day.</Text>
               </View>
               <Text style={{ color: colors.faint, fontSize: 20 }}>›</Text>
-            </Pressable>
+            </Pressy>
 
             {current ? (
               <SectionTitle style={{ marginHorizontal: space(4), marginTop: 0 }}>
@@ -152,11 +153,11 @@ export default function TodayScreen({ navigation }) {
             {/* Dish cards */}
             <View style={{ paddingHorizontal: space(4), gap: space(5) }}>
               {items.length === 0 ? <Text style={[type.small, { textAlign: 'center', paddingVertical: space(6) }]}>Nothing matches those filters — loosen one and the menu comes back.</Text> : null}
-              {items.map((item) => (
-                <DishCard key={item.menu_item_id} item={item} closed={!current.meal.is_open} slot={current.meal.slot_label}
+              {items.map((item, i) => (
+                <FadeIn key={`${current.meal.id}-${item.menu_item_id}`} index={i}><DishCard item={item} closed={!current.meal.is_open} slot={current.meal.slot_label}
                   qty={qtyOf(ctx, item.menu_item_id)}
                   onOpen={() => navigation.navigate('Dish', { item, ctx, closed: !current.meal.is_open })}
-                  onQty={(q) => setQty(ctx, { menuItemId: item.menu_item_id, name: item.dish.name, price: item.price, slug: item.dish.slug, foodType: item.dish.food_type, portionsLeft: item.portions_left }, q)} />
+                  onQty={(q) => setQty(ctx, { menuItemId: item.menu_item_id, name: item.dish.name, price: item.price, slug: item.dish.slug, foodType: item.dish.food_type, portionsLeft: item.portions_left }, q)} /></FadeIn>
               ))}
               {current?.items.length ? (
                 <Button kind="plain" title={`See the full ${place.branch.name} menu`} right="›" onPress={() => navigation.navigate('Menu', { mealId: current.meal.id, date: menu.date })} />
@@ -168,21 +169,26 @@ export default function TodayScreen({ navigation }) {
 
       {/* Floating cart / live-order bar */}
       {count ? (
-        <Pressable onPress={() => navigation.navigate('Basket')} style={[styles.float, { backgroundColor: colors.chilli }]} accessibilityRole="button">
-          <View>
-            <Text style={styles.floatSmall}>{count} {count === 1 ? 'item' : 'items'} added · {basket.mealName}</Text>
-            <Text style={styles.floatBig}>{money(subtotal)}</Text>
-          </View>
-          <Text style={styles.floatBig}>View cart ›</Text>
-        </Pressable>
+        <SlideUp key="cart" style={styles.floatWrap}>
+          <Pressy onPress={() => navigation.navigate('Basket')} style={[styles.float, { backgroundColor: colors.chilli }]} accessibilityRole="button">
+            <View>
+              <Text style={styles.floatSmall}>{count} {count === 1 ? 'item' : 'items'} added · {basket.mealName}</Text>
+              <Bump value={subtotal} amount={1.08} style={{ alignSelf: 'flex-start' }}><Text style={styles.floatBig}>{money(subtotal)}</Text></Bump>
+            </View>
+            <Text style={styles.floatBig}>View cart ›</Text>
+          </Pressy>
+        </SlideUp>
       ) : active ? (
-        <Pressable onPress={() => navigation.navigate('Order', { id: active.id })} style={[styles.float, { backgroundColor: colors.okDark }]} accessibilityRole="button">
+        <SlideUp key="live" style={styles.floatWrap}>
+        <Pressy onPress={() => navigation.navigate('Order', { id: active.id })} style={[styles.float, { backgroundColor: colors.okDark }]} accessibilityRole="button">
+          <Pulse style={styles.liveDot} />
           <View style={{ flex: 1 }}>
             <Text style={styles.floatBig} numberOfLines={1}>{active.meal.name} · {active.status_label}</Text>
             <Text style={styles.floatSmall}>{active.meal.slot_label}{active.delivery_code ? ` · Code ${active.delivery_code}` : ''}</Text>
           </View>
           <Text style={styles.floatBig}>Track ›</Text>
-        </Pressable>
+        </Pressy>
+        </SlideUp>
       ) : null}
     </SafeAreaView>
   );
@@ -196,7 +202,7 @@ function DishCard({ item, qty, onQty, onOpen, closed, slot }) {
   const d = item.dish;
   const off = item.was_price ? Math.round(item.was_price - item.price) : 0;
   return (
-    <Pressable onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${d.name}, ${money(item.price)}`} style={[styles.card, (item.sold_out || closed) && { opacity: 0.7 }]}>
+    <Pressy scaleTo={0.98} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`${d.name}, ${money(item.price)}`} style={[styles.card, (item.sold_out || closed) && { opacity: 0.7 }]}>
       <View>
         <DishImage uri={d.photo_url} name={d.name} style={styles.cardImg} />
         <View style={styles.imgShade} />
@@ -221,7 +227,7 @@ function DishCard({ item, qty, onQty, onOpen, closed, slot }) {
           {!item.sold_out ? <AddButton value={qty} onChange={onQty} max={item.portions_left} label={d.name} disabled={closed} /> : null}
         </View>
       </View>
-    </Pressable>
+    </Pressy>
   );
 }
 
@@ -268,7 +274,9 @@ const styles = StyleSheet.create({
   cardPrice: { fontSize: 15, fontWeight: '700', color: colors.ink },
   was: { color: colors.faint, fontWeight: '400', textDecorationLine: 'line-through' },
   cardFoot: { flexDirection: 'row', alignItems: 'center', gap: space(3), marginTop: space(3), paddingTop: space(3), borderTopWidth: 1, borderStyle: 'dashed', borderTopColor: colors.line },
-  float: { position: 'absolute', left: space(4), right: space(4), bottom: space(3), minHeight: 60, borderRadius: radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space(4), gap: space(3), ...shadow },
+  floatWrap: { position: 'absolute', left: space(4), right: space(4), bottom: space(3) },
+  liveDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: '#7CF0A0' },
+  float: { minHeight: 60, borderRadius: radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space(4), gap: space(3), ...shadow },
   floatSmall: { color: 'rgba(255,255,255,0.88)', fontSize: 12.5, fontWeight: '600' },
   floatBig: { color: '#fff', fontSize: 16, fontWeight: '800' },
 });

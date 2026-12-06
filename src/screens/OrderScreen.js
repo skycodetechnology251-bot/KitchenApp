@@ -6,6 +6,7 @@ import { dayLabel, money } from '../format';
 import { useAuth } from '../state';
 import { colors, radius, shadow, space, type } from '../theme';
 import { Button, Divider, ErrorNote, Loading, Pill, Row } from '../ui';
+import { Bump, Celebrate, FadeIn, GrowBar, Pulse } from '../motion';
 
 const HEADLINES = {
   placed: ['The kitchen has your order', 'Chopping boards are out — we’ll confirm it shortly'],
@@ -79,8 +80,11 @@ export default function OrderScreen({ route, navigation }) {
               <Text style={styles.headerSmall}>{order.number}</Text>
               <View style={{ width: 20 }} />
             </Row>
-            <Text style={styles.headline}>{headline}</Text>
-            <Text style={styles.headerSmall}>{sub}</Text>
+            {justPlaced && !cancelled ? <View style={{ marginTop: space(4) }}><Celebrate size={64} /></View> : null}
+            <FadeIn key={order.status} delay={justPlaced ? 250 : 0}>
+              <Text style={styles.headline}>{headline}</Text>
+              <Text style={styles.headerSmall}>{sub}</Text>
+            </FadeIn>
             {!cancelled ? (
               <View style={styles.slotPill}>
                 <Text style={styles.slotText}>{done ? 'Delivered' : `Arriving ${dayLabel(order.delivery_date)} · ${order.meal.slot_label}`}</Text>
@@ -88,7 +92,9 @@ export default function OrderScreen({ route, navigation }) {
             ) : null}
             {!cancelled ? (
               <View style={styles.steps} accessibilityLabel={`Step ${stepIndex + 1} of ${order.steps.length}`}>
-                {order.steps.map((s, i) => <View key={s.key} style={[styles.stepBar, i <= stepIndex && { backgroundColor: '#fff' }]} />)}
+                {order.steps.map((s, i) => (i === stepIndex && !done
+                  ? <Pulse key={s.key} min={0.55} style={{ flex: 1 }}><GrowBar on delay={300 + i * 120} style={[styles.stepBar, { flex: 0, width: '100%' }]} /></Pulse>
+                  : <GrowBar key={s.key} on={i <= stepIndex} delay={i * 120} style={styles.stepBar} />))}
               </View>
             ) : null}
           </View>
@@ -131,7 +137,7 @@ export default function OrderScreen({ route, navigation }) {
                   <Row style={{ gap: 2, marginTop: 4 }} accessibilityLabel={`Rate ${i.name}`}>
                     {[1, 2, 3, 4, 5].map((n) => (
                       <Pressable key={n} onPress={() => rate(i.dish_id, n)} hitSlop={6} accessibilityRole="radio" accessibilityState={{ checked: stars[i.dish_id] === n }} accessibilityLabel={`${n} star${n > 1 ? 's' : ''}`}>
-                        <Text style={{ fontSize: 24, color: n <= (stars[i.dish_id] || 0) ? colors.emerald : colors.line }}>★</Text>
+                        <Bump value={n <= (stars[i.dish_id] || 0)} amount={1.35}><Text style={{ fontSize: 24, color: n <= (stars[i.dish_id] || 0) ? colors.emerald : colors.line }}>★</Text></Bump>
                       </Pressable>
                     ))}
                     {!stars[i.dish_id] ? <Text style={[type.small, { marginLeft: 6 }]}>How was it?</Text> : <Text style={[type.small, { marginLeft: 6, color: colors.emerald }]}>Thanks!</Text>}
