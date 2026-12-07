@@ -13,6 +13,7 @@ module.exports = {
     extend: {
       colors: {
         zred: { DEFAULT: '#E23744', dark: '#C81E2D', tint: '#FDEEEF', soft: '#FFF7F6' },
+        go: { DEFAULT: '#1F8A4C', dark: '#18703D', tint: '#E6F4EC' }, // Create account / Save
         canvas: '#F8F8F8',
         ink: '#1C1C1C',
         slate: '#696969',

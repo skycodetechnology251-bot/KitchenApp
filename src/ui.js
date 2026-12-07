@@ -57,7 +57,7 @@ export function Card({ children, style, className, onPress, accessibilityLabel }
 const KINDS = {
   primary: ['bg-zred border-zred', 'text-white', '#fff'],
   green: ['bg-emerald border-emerald', 'text-white', '#fff'],
-  go: ['bg-zred border-zred', 'text-white', '#fff'],
+  go: ['bg-go border-go', 'text-white', '#fff'],
   dark: ['bg-ink border-ink', 'text-white', '#fff'],
   outline: ['bg-white border-zred', 'text-zred', colors.chilli],
   plain: ['bg-white border-line', 'text-ink', colors.ink],
@@ -120,7 +120,7 @@ export function Checkbox({ checked, onChange, children, accessibilityLabel }) {
     <Pressable onPress={() => onChange(!checked)} accessibilityRole="checkbox" accessibilityState={{ checked: !!checked }} accessibilityLabel={accessibilityLabel}
       className="flex-row items-start gap-3" hitSlop={6}>
       <Bump value={!!checked} amount={1.2}>
-        <View className={cx('mt-px h-[22px] w-[22px] items-center justify-center rounded-md border-2', checked ? 'border-zred bg-zred' : 'border-faint bg-white')}>
+        <View className={cx('mt-px h-[22px] w-[22px] items-center justify-center rounded-md border-2', checked ? 'border-go bg-go' : 'border-faint bg-white')}>
           {checked ? <Text className="text-[13px] font-black leading-[15px] text-white">✓</Text> : null}
         </View>
       </Bump>

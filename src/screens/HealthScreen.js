@@ -125,7 +125,7 @@ export default function HealthScreen({ navigation, route }) {
       </Screen>
 
       <BottomBar>
-        <Button title="Save" onPress={save} loading={busy === 'save'} disabled={!!busy} />
+        <Button kind="go" title="Save" onPress={save} loading={busy === 'save'} disabled={!!busy} />
         {firstTime ? (
           <Pressable onPress={skip} disabled={!!busy} hitSlop={10} className="py-3" accessibilityRole="button">
             <Text className="text-center font-bold text-slate underline">{busy === 'skip' ? 'One moment…' : 'Skip for now'}</Text>
@@ -141,7 +141,7 @@ function Question({ title, hint, required, children }) {
     <View className="gap-3">
       <Text className="text-base font-extrabold text-ink" accessibilityRole="header">
         {title}
-        {required ? <Text className="text-zred"> *</Text> : null}
+        {required ? <Text className="text-go"> *</Text> : null}
         {hint ? <Text className="text-[13.5px] font-medium text-faint">  ({hint})</Text> : null}
       </Text>
       {children}
@@ -152,9 +152,9 @@ function Question({ title, hint, required, children }) {
 function Option({ on, onPress, label, children, radio }) {
   return (
     <Pressy scaleTo={0.95} onPress={onPress} accessibilityRole={radio ? 'radio' : 'button'} accessibilityState={{ checked: on }} accessibilityLabel={label}
-      className={cx('flex-1 items-center gap-1.5 rounded-md border-[1.5px] py-3', on ? 'border-zred bg-zred-tint' : 'border-line bg-white')}>
+      className={cx('flex-1 items-center gap-1.5 rounded-md border-[1.5px] py-3', on ? 'border-go bg-go-tint' : 'border-line bg-white')}>
       {children}
-      <Text className={cx('text-sm font-bold', on ? 'text-zred-dark' : 'text-ink')}>{label}</Text>
+      <Text className={cx('text-sm font-bold', on ? 'text-go-dark' : 'text-ink')}>{label}</Text>
     </Pressy>
   );
 }
@@ -166,7 +166,7 @@ function Pills({ items, selected, onToggle, disabled }) {
         const on = selected.includes(k);
         return (
           <Pressy scaleTo={0.93} key={k} onPress={() => onToggle(k)} disabled={disabled} accessibilityRole="checkbox" accessibilityState={{ checked: on, disabled }}
-            className={cx('rounded-full border-[1.5px] px-3.5 py-[9px]', on ? 'border-zred bg-zred' : 'border-line bg-white')}>
+            className={cx('rounded-full border-[1.5px] px-3.5 py-[9px]', on ? 'border-go bg-go' : 'border-line bg-white')}>
             <Text className={cx('text-sm font-bold', on ? 'text-white' : 'text-ink')}>{on ? '✓ ' : ''}{label}</Text>
           </Pressy>
         );

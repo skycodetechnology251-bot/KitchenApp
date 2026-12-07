@@ -135,7 +135,7 @@ export default function SignupScreen({ navigation }) {
               {errors.terms ? <Text className="ml-[34px] text-small text-bad">{errors.terms}</Text> : null}
             </View>
 
-            <Button title="Create account" onPress={start} loading={busy} />
+            <Button kind="go" title="Create account" onPress={start} loading={busy} />
           </View>
         ) : (
           <View className="gap-4">
@@ -143,7 +143,7 @@ export default function SignupScreen({ navigation }) {
             <Field value={code} onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 6))} keyboardType="number-pad"
               autoComplete="sms-otp" textContentType="oneTimeCode" placeholder="6-digit code" accessibilityLabel="6-digit code" autoFocus />
             {devCode ? <Text className="text-small text-info">Test mode: your code is {devCode}</Text> : null}
-            <Button title="Create account" onPress={finish} loading={busy} disabled={code.length !== 6} />
+            <Button kind="go" title="Create account" onPress={finish} loading={busy} disabled={code.length !== 6} />
             <Pressable onPress={() => { setStep('details'); setCode(''); }} hitSlop={10}><Text className="text-center font-bold text-zred">Change my details</Text></Pressable>
           </View>
         )}

@@ -91,7 +91,7 @@ export default function Ruler({ label, unit, min, max, step, major, start, value
             })}
           </ScrollView>
         ) : null}
-        <View pointerEvents="none" className={cx('absolute left-1/2 top-0 -ml-[1.5px] h-[42px] w-[3px] rounded-sm', shown === null ? 'bg-faint' : 'bg-zred')} />
+        <View pointerEvents="none" className={cx('absolute left-1/2 top-0 -ml-[1.5px] h-[42px] w-[3px] rounded-sm', shown === null ? 'bg-faint' : 'bg-go')} />
       </View>
     </View>
   );
