@@ -1,9 +1,9 @@
 import React from 'react';
-import { ActivityIndicator, Image, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { money } from './format';
 import { colors, mealColor, shadow } from './theme';
-import { Bob, Bump, Pressy, Skeleton } from './motion';
+import { Bob, Bump, Pressy, Skeleton, SlideUp } from './motion';
 
 /*
  * The app's UI kit, styled with Tailwind classes (NativeWind) — same tokens as the website:
@@ -15,7 +15,7 @@ const cx = (...a) => a.filter(Boolean).join(' ');
 
 // Like cx, but classes in `extra` replace base classes of the same kind (bg-, p-, px-, rounded-, gap- …),
 // so <Card className="bg-zred p-5"> really is red with p-5 — Tailwind order alone would not guarantee it.
-const GROUPS = /^(bg|p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|rounded|gap|min-h|h|w|border-(?:zred|line|white|transparent|ink|emerald|bad|faint))(?:-|$)/;
+const GROUPS = /^(bg|p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|rounded|gap|min-h|h|w|items|justify|border-(?:zred|line|white|transparent|ink|emerald|bad|faint))(?:-|$)/;
 const groupOf = (c) => { const m = c.replace(/^-/, '').match(GROUPS); return m ? m[1].replace(/^border-.*/, 'border-color') : null; };
 const tw = (base, extra) => {
   if (!extra) return base;
@@ -361,7 +361,7 @@ export function ErrorNote({ message, onRetry }) {
 }
 
 export function Row({ children, style, className }) {
-  return <View className={cx('flex-row items-center gap-2', className)} style={style}>{children}</View>;
+  return <View className={tw('flex-row items-center gap-2', className)} style={style}>{children}</View>;
 }
 
 export function Divider({ dashed }) {
@@ -374,5 +374,37 @@ export function BottomBar({ children }) {
     <SafeAreaView edges={['bottom']} className="bg-white px-4 py-3" style={[shadow, { shadowOffset: { width: 0, height: -4 } }]}>
       {children}
     </SafeAreaView>
+  );
+}
+
+/** A dropdown for phones: tap to open a sheet with the options (e.g. State, City). */
+export function SelectField({ label, value, options, onChange, placeholder = 'Choose', error, className }) {
+  const [open, setOpen] = React.useState(false);
+  return (
+    <View className={cx('gap-1.5', className)}>
+      {label ? <Text className="text-sm font-bold text-ink">{label}</Text> : null}
+      <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={`${label}: ${value || placeholder}`}
+        className={cx('min-h-[50px] flex-row items-center justify-between rounded-md border bg-white px-4', error ? 'border-bad' : 'border-line')}>
+        <Text className={cx('text-base', value ? 'text-ink' : 'text-faint')} numberOfLines={1}>{value || placeholder}</Text>
+        <Text className="text-base text-slate">⌄</Text>
+      </Pressable>
+      {error ? <Text className="text-small text-bad">{error}</Text> : null}
+      <Modal visible={open} transparent animationType="fade" onRequestClose={() => setOpen(false)}>
+        <Pressable className="flex-1 bg-black/40" onPress={() => setOpen(false)} accessibilityLabel="Close" />
+        <SlideUp className="max-h-[70%] rounded-t-[24px] bg-white pb-8 pt-3">
+          <View className="mb-2 h-1 w-10 self-center rounded-sm bg-line" />
+          <Text className="px-5 pb-2 text-title text-ink">{label}</Text>
+          <ScrollView>
+            {options.map((o) => (
+              <Pressable key={o} onPress={() => { onChange(o); setOpen(false); }} accessibilityRole="radio" accessibilityState={{ selected: o === value }}
+                className="flex-row items-center justify-between border-b border-sunk px-5 py-3.5 active:bg-sunk">
+                <Text className={cx('text-body', o === value ? 'font-extrabold text-zred' : 'text-ink')}>{o}</Text>
+                {o === value ? <Text className="font-extrabold text-zred">✓</Text> : null}
+              </Pressable>
+            ))}
+          </ScrollView>
+        </SlideUp>
+      </Modal>
+    </View>
   );
 }

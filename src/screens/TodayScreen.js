@@ -8,6 +8,7 @@ import { useAuth, useBasket, useFavs, usePlace } from '../state';
 import { colors, shadow } from '../theme';
 import { cx, AddButton, Button, Chip, HeartButton, DishImage, Empty, ErrorNote, FoodMark, OfferRibbon, Pill, RatingPill, Row, SearchBar, SectionTitle } from '../ui';
 import { Bump, FadeIn, Pressy, Pulse, SlideUp } from '../motion';
+import { useAutoLocate } from '../autoLocate';
 
 const SORTS = [
   ['relevance', 'Relevance', null],
@@ -30,6 +31,7 @@ const FILTERS = [
 export default function TodayScreen({ navigation }) {
   const { customer, isGuest, refresh: refreshMe } = useAuth();
   const { place } = usePlace();
+  const locateNote = useAutoLocate(navigation);
   const { setQty, qtyOf, count, subtotal, basket } = useBasket();
   const [menu, setMenu] = useState(null);
   const [active, setActive] = useState(null);
@@ -105,6 +107,7 @@ export default function TodayScreen({ navigation }) {
         </View>
 
         <ErrorNote message={error} onRetry={load} />
+        {locateNote ? <FadeIn><Text className="mx-4 mb-1 rounded-md bg-emerald-tint px-3 py-2 text-small font-bold text-emerald-dark">{locateNote}</Text></FadeIn> : null}
 
         {!place ? (
           <Empty title="Where should we deliver?" body="Share your location or pick a saved address to see today’s menu from your nearest kitchen."

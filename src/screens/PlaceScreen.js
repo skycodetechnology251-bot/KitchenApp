@@ -26,6 +26,10 @@ export default function PlaceScreen({ navigation }) {
 
   const resolve = useCallback(async (base) => {
     const r = await api.serviceability(base.lat, base.lng);
+    if (!r.serviceable && base.label === 'Current location') {
+      navigation.navigate('NoService', { message: r.message, closest: r.closest });
+      return;
+    }
     if (!r.serviceable) {
       setError(`Sorry, our kitchens don’t deliver to ${base.label === 'Current location' ? 'where you are' : base.label} yet. You can still look at a kitchen’s menu below.`);
       return;

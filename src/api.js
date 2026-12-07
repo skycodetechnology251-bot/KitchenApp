@@ -69,6 +69,8 @@ export const api = {
   banners: (placement) => request('GET', `/banners/${placement}`).then((r) => r.data),
   branches: () => request('GET', '/branches').then((r) => r.data),
   serviceability: (lat, lng) => request('GET', `/serviceability?${qs({ lat, lng })}`),
+  locations: () => request('GET', '/locations').then((r) => r.data),
+  reverseGeocode: (lat, lng) => request('GET', `/geocode/reverse?${qs({ lat, lng })}`).then((r) => r.data || {}),
   menu: (branchId, date) => request('GET', `/menu?${qs({ branch_id: branchId, date })}`),
   dish: (slug) => request('GET', `/dishes/${encodeURIComponent(slug)}`).then((r) => r.data),
 

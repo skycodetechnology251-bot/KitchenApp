@@ -24,6 +24,7 @@ import ProfileScreen from './src/screens/ProfileScreen';
 import PlaceScreen from './src/screens/PlaceScreen';
 import WalletScreen from './src/screens/WalletScreen';
 import PlansScreen from './src/screens/PlansScreen';
+import NoServiceScreen from './src/screens/NoServiceScreen';
 import NewPlanScreen from './src/screens/NewPlanScreen';
 import AddressesScreen from './src/screens/AddressesScreen';
 import AddressFormScreen from './src/screens/AddressFormScreen';
@@ -126,6 +127,7 @@ function Root() {
         <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
         <Stack.Screen name="Signup" component={SignupScreen} options={{ title: 'Sign up' }} />
         <Stack.Screen name="Place" component={PlaceScreen} options={{ title: 'Deliver to' }} />
+        <Stack.Screen name="NoService" component={NoServiceScreen} options={{ headerShown: false, animation: 'fade_from_bottom' }} />
       </Stack.Group>
     </Stack.Navigator>
   );

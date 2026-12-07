@@ -3,7 +3,7 @@
     "name": "Daily Table",
     "slug": "daily-table",
     "scheme": "dailytable",
-    "version": "2.6.0",
+    "version": "2.7.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
